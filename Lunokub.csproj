@@ -6,6 +6,8 @@
     <Nullable>enable</Nullable>
     <Version>0.1.1</Version>
     <ApplicationIcon>installer\Lunokub.ico</ApplicationIcon>
+    <!-- The SDK's GitHub SourceLink provider rejects this repository's SHA-256 revision IDs. -->
+    <EnableSourceLink>false</EnableSourceLink>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Assets\catalog-versions.json" />
