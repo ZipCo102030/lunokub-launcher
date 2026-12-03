@@ -4,8 +4,8 @@
   <p>Лаунчер Minecraft Java Edition для Windows</p>
   <p><strong>Русский</strong> · <a href="README.en.md">English</a></p>
   <p>
-    <a href="https://github.com/Zxc88882763551/lunokub-launcher/releases/latest"><strong>Скачать для Windows</strong></a> ·
-    <a href="https://github.com/Zxc88882763551/lunokub-launcher/issues/new/choose">Сообщить об ошибке</a> ·
+    <a href="https://github.com/ZipCo102030/lunokub-launcher/releases/latest"><strong>Скачать для Windows</strong></a> ·
+    <a href="https://github.com/ZipCo102030/lunokub-launcher/issues/new/choose">Сообщить об ошибке</a> ·
     <a href="https://www.donationalerts.com/r/zipco_1">🌙 Поддержать проект</a>
   </p>
 </div>
@@ -44,12 +44,12 @@ Lunokub в активной разработке. В тестовой верси
 
 ## Сообщество и поддержка
 
-- [Сообщить об ошибке или предложить функцию](https://github.com/Zxc88882763551/lunokub-launcher/issues/new/choose).
+- [Сообщить об ошибке или предложить функцию](https://github.com/ZipCo102030/lunokub-launcher/issues/new/choose).
 - [Как помочь с тестированием](CONTRIBUTING.md).
 - [Поддержать разработку через DonationAlerts](https://www.donationalerts.com/r/zipco_1). Донаты помогают тестировать сборки, исправлять ошибки и выпускать обновления.
 
 ## Разработчики
 
-- **[ZipCo](https://github.com/Zxc88882763551)** — создатель и разработчик Lunokub.
+- **[ZipCo](https://github.com/ZipCo102030)** — создатель и разработчик Lunokub.
 
 Lunokub — независимый проект, не связанный с Mojang или Microsoft.

@@ -4,8 +4,8 @@
   <p>A Minecraft Java Edition launcher for Windows</p>
   <p><a href="README.md">Русский</a> · <strong>English</strong></p>
   <p>
-    <a href="https://github.com/Zxc88882763551/lunokub-launcher/releases/latest"><strong>Download for Windows</strong></a> ·
-    <a href="https://github.com/Zxc88882763551/lunokub-launcher/issues/new/choose">Report an issue</a> ·
+    <a href="https://github.com/ZipCo102030/lunokub-launcher/releases/latest"><strong>Download for Windows</strong></a> ·
+    <a href="https://github.com/ZipCo102030/lunokub-launcher/issues/new/choose">Report an issue</a> ·
     <a href="https://www.donationalerts.com/r/zipco_1">🌙 Support Lunokub</a>
   </p>
 </div>
@@ -40,12 +40,12 @@ The Windows x64 installer includes .NET. Open **Settings → Language** to choos
 
 Lunokub is in active development. Local profiles are available in the preview. Microsoft sign-in is pending.
 
-- [Report a bug or suggest a feature](https://github.com/Zxc88882763551/lunokub-launcher/issues/new/choose).
+- [Report a bug or suggest a feature](https://github.com/ZipCo102030/lunokub-launcher/issues/new/choose).
 - [Help test Lunokub](CONTRIBUTING.md#help-test-lunokub).
 - [Support development on DonationAlerts](https://www.donationalerts.com/r/zipco_1). Donations help test modpacks, fix bugs, and publish updates.
 
 ## Developer
 
-**[ZipCo](https://github.com/Zxc88882763551)** created and develops Lunokub.
+**[ZipCo](https://github.com/ZipCo102030)** created and develops Lunokub.
 
 Lunokub is an independent project with no affiliation with Mojang or Microsoft.
