@@ -1,0 +1,17 @@
+name: Предложить функцию
+description: Поделись идеей для Lunokub.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Что сейчас неудобно?
+      description: Опиши, что ты пытаешься сделать в лаунчере.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Как это могло бы работать?
+      description: Можно приложить эскиз или пример.
+    validations:
+      required: true

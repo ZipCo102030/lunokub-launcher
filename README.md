@@ -2,7 +2,11 @@
   <img src="Assets/moon-island.png" width="104" alt="Логотип Lunokub">
   <h1>Lunokub</h1>
   <p>Лаунчер Minecraft Java Edition для Windows</p>
-  <p><a href="../../releases"><strong>Скачать тестовую версию</strong></a> · <a href="../../issues">Сообщить об ошибке</a></p>
+  <p>
+    <a href="https://github.com/Zxc88882763551/lunokub-launcher/releases"><strong>Скачать для Windows</strong></a> ·
+    <a href="https://github.com/Zxc88882763551/lunokub-launcher/issues/new/choose">Сообщить об ошибке</a> ·
+    <a href="https://www.donationalerts.com/r/zipco_1">🌙 Поддержать проект</a>
+  </p>
 </div>
 
 Хочешь поиграть в чистый Minecraft, поставить пару модов или попробовать готовую сборку? В Lunokub всё это можно сделать из одной библиотеки. У каждого экземпляра своя папка с мирами, модами и настройками.
@@ -37,6 +41,16 @@ Lunokub в активной разработке. В тестовой верси
 
 Если что-то не получилось, укажи в [Issues](../../issues) версию Lunokub, версию Minecraft и шаги, на которых возникла ошибка.
 
+## Сообщество и поддержка
+
+- [Сообщить об ошибке или предложить функцию](https://github.com/Zxc88882763551/lunokub-launcher/issues/new/choose).
+- [Порядок работы с проектом](CONTRIBUTING.md) для тех, кто хочет помочь с кодом или тестированием.
+- [Поддержать разработку через DonationAlerts](https://www.donationalerts.com/r/zipco_1). Донаты помогают тестировать сборки, исправлять ошибки и выпускать обновления.
+
+## Разработчики
+
+- **[ZipCo](https://github.com/Zxc88882763551)** — создатель и разработчик Lunokub.
+
 ## Сборка из исходников
 
 Понадобятся Windows x64 и .NET 10 SDK.
@@ -45,5 +59,13 @@ Lunokub в активной разработке. В тестовой верси
 dotnet build Lunokub.csproj -c Release
 dotnet publish Lunokub.csproj -c Release -r win-x64 --self-contained true
 ```
+
+Чтобы собрать установщик, установи Inno Setup и выполни в папке проекта:
+
+```powershell
+.\installer\Build-Installer.ps1
+```
+
+Файл `Lunokub-Setup-<версия>-Windows-x64.exe` появится в папке `bin/Release/installer`. Установщик работает для текущего пользователя и хранит файлы приложения отдельно от игровых профилей.
 
 Lunokub — независимый проект, не связанный с Mojang или Microsoft.
