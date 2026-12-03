@@ -1,0 +1,1325 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using Microsoft.Win32;
+
+namespace Lunokub;
+
+public partial class MainWindow : Window
+{
+    private readonly List<string> journal = [];
+    private readonly ConcurrentQueue<string> pendingGameLog = new();
+    private int queuedLogLines;
+    private int logDispatchScheduled;
+    private static readonly HttpClient GameDownloads = new(new HttpClientHandler { AllowAutoRedirect = false })
+    {
+        Timeout = TimeSpan.FromSeconds(30)
+    };
+    private readonly SettingsStore settingsStore;
+    private readonly VanillaInstaller installer;
+    private readonly LocalGameRunner localGame;
+    private readonly ModLoaderInstaller modLoaderInstaller;
+    private readonly string gameCache;
+    private LauncherSettings settings;
+    private ProfileLibrary library;
+    private CancellationTokenSource? activeInstall;
+    private CancellationTokenSource? activeLaunch;
+    private readonly CancellationTokenSource windowLifetime = new();
+    private Process? gameProcess;
+    private Guid? runningProfileId;
+    private Stopwatch? sessionClock;
+    private bool closeAfterGame;
+    private readonly DispatcherTimer playtimeTimer = new() { Interval = TimeSpan.FromSeconds(15) };
+    private bool profileFileWork;
+    private bool refreshingCatalog;
+    private GameProfile[] profiles = [];
+    private string? libraryWarning;
+    private bool canRememberSelection;
+    private string? settingsWarning;
+    private GameProfile? javaHelpProfile;
+    private PackFile? manualCurseFile;
+
+    public MainWindow() : this(new SettingsStore())
+    {
+    }
+
+    internal MainWindow(SettingsStore settingsStore)
+    {
+        this.settingsStore = settingsStore;
+        settings = settingsStore.Load(out string? warning);
+        LauncherAppearance.Apply(settings);
+        library = new ProfileLibrary(settings.ProfilesFolder);
+        gameCache = Path.Combine(settingsStore.DataDirectory, "minecraft-cache");
+        installer = new VanillaInstaller(gameCache, GameDownloads);
+        var java = new JavaProvisioner(gameCache, GameDownloads);
+        modLoaderInstaller = new ModLoaderInstaller(gameCache, GameDownloads) { RuntimeInstaller = java };
+        localGame = new LocalGameRunner(gameCache) { RuntimeInstaller = java };
+        InitializeComponent();
+        InitializeWallpaper();
+        LoadPackQueue();
+        playtimeTimer.Tick += (_, _) => UpdatePlaytime();
+        settingsWarning = warning;
+        LibraryPage.SelectionUpdated += ProfileSelectionChanged;
+        LibraryPage.RunRequested += RunSelectedProfile;
+        LibraryPage.InstallRequested += InstallSelectedProfile;
+        LibraryPage.ContinueRequested += ContinueProfile;
+        LibraryPage.RepairRequested += RepairInstall;
+        LibraryPage.PinRequested += TogglePin;
+        LibraryPage.RestoreBackupRequested += RestoreBackup;
+        LibraryPage.UpdatePackRequested += UpdateInstalledPack;
+        LibraryPage.FolderRequested += OpenProfileFolder;
+        LibraryPage.EditRequested += EditProfile;
+        LibraryPage.GroupRequested += profile => EditProfile(profile, focusGroup: true);
+        LibraryPage.ExportRequested += ExportProfile;
+        LibraryPage.CopyRequested += CopyProfile;
+        LibraryPage.DeleteRequested += DeleteProfile;
+        LibraryPage.ShortcutRequested += CreateProfileShortcut;
+        LibraryPage.StopRequested += StopGame;
+        LoadLibrary(settings.RememberProfile ? settings.LastProfileId : null);
+        ApplyAppearance();
+        UpdateAccountButton();
+        canRememberSelection = warning is null;
+        WriteJournal("Открыт Lunokub.");
+    }
+
+    private void AddGame(object sender, RoutedEventArgs e) => CreateProfile();
+
+    internal void PrepareStartupSplash()
+    {
+        if (!LauncherAppearance.AnimationsEnabled)
+            return;
+        LaunchSplash.Prepare(settings.Theme);
+        ContentRendered += PlayStartupSplash;
+    }
+
+    private void PlayStartupSplash(object? sender, EventArgs e)
+    {
+        ContentRendered -= PlayStartupSplash;
+        LaunchSplash.Play();
+    }
+
+    private void OpenSettings(object sender, RoutedEventArgs e) => ShowSettings();
+
+    private string LogsFolder => Path.Combine(settingsStore.DataDirectory, "logs");
+
+    private void OpenFolders(object sender, RoutedEventArgs e)
+    {
+        var menu = CreateToolbarMenu((Button)sender);
+        void Folder(string caption, string path) => AddMenuAction(menu, caption, () => OpenDirectory(path, create: true));
+        Folder("Данные Lunokub", settingsStore.DataDirectory);
+        Folder("Экземпляры", settings.ProfilesFolder);
+        Folder("Общие моды", Path.Combine(settingsStore.DataDirectory, "mods"));
+        Folder("Скины и плащи", Path.Combine(settingsStore.DataDirectory, "character"));
+        AddMenuAction(menu, "Java", () => OpenDirectory(JavaFolder(), create: true));
+        Folder("Значки сборок", Path.Combine(settingsStore.DataDirectory, "icons"));
+        AddMenuAction(menu, "Журналы", () =>
+        {
+            SaveJournalSnapshot();
+            OpenDirectory(LogsFolder, create: true);
+        });
+        if (LibraryPage.SelectedProfile is GameProfile profile)
+            AddMenuAction(menu, "Файлы выбранной сборки", () => OpenProfileFolder(profile));
+        menu.Items.Add(new Separator());
+        AddMenuAction(menu, "Восстановить сборку из корзины", RestoreProfile);
+        menu.IsOpen = true;
+    }
+
+    private string JavaFolder()
+    {
+        string? executable = settings.AutomaticJava ? JavaRuntime.Find() : settings.JavaPath;
+        if (!JavaRuntime.IsJavaPath(executable))
+            return Path.Combine(settingsStore.DataDirectory, "java");
+        string bin = Path.GetDirectoryName(executable!)!;
+        return Path.GetFileName(bin).Equals("bin", StringComparison.OrdinalIgnoreCase)
+            ? Path.GetDirectoryName(bin) ?? bin : bin;
+    }
+
+    private void OpenHelp(object sender, RoutedEventArgs e)
+    {
+        var menu = CreateToolbarMenu((Button)sender);
+        AddMenuAction(menu, "Очистить кэш метаданных", () =>
+        {
+            GameCatalog.ClearPackCache();
+            SetLaunchStatus("Кэш метаданных очищен. Файлы Minecraft сохранены.");
+        });
+        AddMenuAction(menu, "Сообщить об ошибке или предложить функцию", OpenReport);
+        AddMenuAction(menu, "Просмотр журналов", ShowJournal);
+        menu.Items.Add(new Separator());
+        AddMenuAction(menu, "Discord", () => OpenCommunityLink("LUNOKUB_DISCORD", "Ссылка на Discord ещё не настроена."));
+        AddMenuAction(menu, "Новости Lunokub", () => _ = ShowReleaseAsync(showNews: true));
+        AddMenuAction(menu, "Руководство Lunokub", ShowGuide);
+        AddMenuAction(menu, "О Lunokub", () => MessageBox.Show(this,
+            $"Lunokub {LauncherRelease.Installed.ToString(3)}\nЛаунчер Minecraft Java Edition.",
+            "О Lunokub", MessageBoxButton.OK, MessageBoxImage.Information));
+        menu.IsOpen = true;
+    }
+
+    private ContextMenu CreateToolbarMenu(Button anchor)
+    {
+        var menu = new ContextMenu
+        {
+            PlacementTarget = anchor,
+            Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
+            Style = (Style)FindResource("LauncherMenu"),
+            MinWidth = 226,
+            Padding = new Thickness(5)
+        };
+        menu.Resources.Add(typeof(MenuItem), FindResource("ToolbarMenuItem"));
+        return menu;
+    }
+
+    private static void AddMenuAction(ContextMenu menu, string caption, Action action)
+    {
+        var item = new MenuItem { Header = caption };
+        item.Click += (_, _) =>
+        {
+            menu.IsOpen = false;
+            action();
+        };
+        menu.Items.Add(item);
+    }
+
+    private void ShowGuide() => MessageBox.Show(this,
+        "Добавьте экземпляр и выберите версию Minecraft, каталог сборок или файл для импорта.\n\n" +
+        "Настройки экземпляра и его файлы доступны справа от библиотеки. В верхнем меню можно сменить ник для игры.\n\n" +
+        "Журнал запуска находится в меню «Справка».",
+        "Руководство Lunokub", MessageBoxButton.OK, MessageBoxImage.Information);
+
+    private void OpenReport()
+    {
+        if (LauncherRelease.Https(Environment.GetEnvironmentVariable("LUNOKUB_ISSUES")) is Uri issues)
+        {
+            OpenWebPage(issues);
+            return;
+        }
+
+        string path = Path.Combine(settingsStore.DataDirectory, "feedback.txt");
+        try
+        {
+            if (!File.Exists(path))
+            {
+                Directory.CreateDirectory(settingsStore.DataDirectory);
+                using var draft = new FileStream(path, FileMode.CreateNew);
+                using var writer = new StreamWriter(draft);
+                writer.WriteLine($"Lunokub {LauncherRelease.Installed.ToString(3)}");
+                writer.WriteLine("Что произошло или какую функцию нужно добавить");
+                writer.WriteLine();
+                writer.WriteLine("Шаги для повторения");
+            }
+            using var editor = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            SetLaunchStatus("Открыт локальный черновик обращения.");
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or Win32Exception)
+        {
+            SetLaunchStatus($"Не удалось открыть черновик. {error.Message}", warning: true);
+        }
+    }
+
+    private void OpenCommunityLink(string variable, string missing)
+    {
+        if (LauncherRelease.Https(Environment.GetEnvironmentVariable(variable)) is Uri address)
+            OpenWebPage(address);
+        else
+            SetLaunchStatus(missing);
+    }
+
+    private void OpenWebPage(Uri address)
+    {
+        try
+        {
+            using var browser = Process.Start(new ProcessStartInfo(address.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch (Win32Exception error)
+        {
+            SetLaunchStatus($"Не удалось открыть страницу. {error.Message}", warning: true);
+        }
+    }
+
+    private async void CheckLauncherUpdates(object sender, RoutedEventArgs e) => await ShowReleaseAsync(showNews: false);
+
+    private async Task ShowReleaseAsync(bool showNews)
+    {
+        if (refreshingCatalog)
+            return;
+        refreshingCatalog = true;
+        RefreshButton.IsEnabled = false;
+        SetLaunchStatus("Проверяем обновления Lunokub…");
+        try
+        {
+            var release = await LauncherRelease.CheckAsync(GameDownloads, settingsStore.DataDirectory, windowLifetime.Token);
+            if (release is null)
+            {
+                SetLaunchStatus("Канал публикации Lunokub пока не настроен.");
+                return;
+            }
+
+            bool newer = release.Version > LauncherRelease.Installed;
+            if (!newer && !showNews)
+            {
+                SetLaunchStatus($"Установлена актуальная версия Lunokub {LauncherRelease.Installed.ToString(3)}.");
+                return;
+            }
+            if (!IsVisible)
+                return;
+            string message = $"Lunokub {release.Version.ToString(3)}";
+            if (!string.IsNullOrWhiteSpace(release.Notes))
+                message += "\n\n" + release.Notes[..Math.Min(1200, release.Notes.Length)];
+            if (release.Page is Uri page)
+            {
+                if (MessageBox.Show(this, message + "\n\nОткрыть страницу выпуска?", "Выпуск Lunokub",
+                        MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
+                    OpenWebPage(page);
+            }
+            else
+                MessageBox.Show(this, message, "Выпуск Lunokub", MessageBoxButton.OK, MessageBoxImage.Information);
+            SetLaunchStatus(newer ? "Доступна новая версия Lunokub." : "Сведения о выпуске загружены.");
+        }
+        catch (OperationCanceledException) when (!IsVisible)
+        {
+        }
+        catch (Exception error) when (error is HttpRequestException or IOException or InvalidOperationException
+            or JsonException or UnauthorizedAccessException or OperationCanceledException)
+        {
+            WriteJournal($"Ошибка проверки обновлений. {error.Message}");
+            SetLaunchStatus("Не удалось проверить обновления Lunokub.", warning: true);
+        }
+        finally
+        {
+            refreshingCatalog = false;
+            RefreshButton.IsEnabled = !IsBusy;
+        }
+    }
+
+    private void ShowSettings(bool accounts = false, bool java = false)
+    {
+        var dialog = new SettingsWindow(settings, settingsWarning, SaveSettings, SaveLocalPlayers,
+            new CharacterStore(Path.Combine(settingsStore.DataDirectory, "character")), ShowJournal, accounts)
+        {
+            Owner = this
+        };
+        if (java)
+            dialog.ShowJava();
+        dialog.ShowDialog();
+    }
+
+    private void OpenAccountMenu(object sender, RoutedEventArgs e)
+    {
+        PopulateAccountMenu();
+        AccountsMenu.PlacementTarget = AccountButton;
+        AccountsMenu.IsOpen = true;
+    }
+
+    private void PrepareAccountMenu(object sender, ContextMenuEventArgs e) => PopulateAccountMenu();
+
+    private void PopulateAccountMenu()
+    {
+        AccountsMenu.Items.Clear();
+        foreach (string player in settings.LocalPlayers)
+            AddAccountChoice(player, $"{player} · локальный");
+
+        AddAccountChoice(null, "Без аккаунта · Player");
+        AccountsMenu.Items.Add(new Separator());
+        var manage = new MenuItem { Header = "Управление учётными записями…" };
+        manage.Click += (_, _) =>
+        {
+            AccountsMenu.IsOpen = false;
+            ShowSettings(accounts: true);
+        };
+        AccountsMenu.Items.Add(manage);
+    }
+
+    private void AddAccountChoice(string? player, string label)
+    {
+        var item = new MenuItem
+        {
+            Header = new TextBlock { Text = label },
+            IsCheckable = true,
+            IsChecked = string.Equals(player, settings.DefaultPlayer, StringComparison.OrdinalIgnoreCase)
+        };
+        item.Click += (_, _) =>
+        {
+            if (string.Equals(player, settings.DefaultPlayer, StringComparison.OrdinalIgnoreCase))
+                return;
+            try
+            {
+                SaveLocalPlayers(settings.LocalPlayers, player);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                SetLaunchStatus("Не удалось сохранить выбранную учётную запись.", warning: true);
+                WriteJournal(error.Message);
+            }
+        };
+        AccountsMenu.Items.Add(item);
+    }
+
+    private void UpdateAccountButton()
+    {
+        AccountLabel.Text = settings.DefaultPlayer is string player ? $"{player} · локальный" : "Учётные записи";
+        AutomationProperties.SetName(AccountButton, AccountLabel.Text);
+        AccountButton.ToolTip = $"Ник для запуска · {LocalNickname}";
+    }
+
+    private void ApplyAppearance()
+    {
+        LauncherAppearance.Apply(settings);
+        LibraryPage.SetArtwork(settings.ShowPanorama, settings.CompactPanorama);
+        ApplyWallpaper();
+    }
+
+    private void SaveSettings(LauncherSettings draft)
+    {
+        bool rootChanged = !string.Equals(
+            Path.TrimEndingDirectorySeparator(settings.ProfilesFolder),
+            Path.TrimEndingDirectorySeparator(draft.ProfilesFolder),
+            StringComparison.OrdinalIgnoreCase);
+        if (rootChanged && IsBusy)
+            throw new FormatException("Дождитесь окончания установки или закройте Minecraft, чтобы изменить папку сборок.");
+
+        var saved = draft with
+        {
+            LastProfileId = draft.RememberProfile && !rootChanged ? LibraryPage.SelectedProfile?.Id : null,
+            LocalPlayers = settings.LocalPlayers,
+            DefaultPlayer = settings.DefaultPlayer
+        };
+        settingsStore.Save(saved);
+        settings = saved;
+        canRememberSelection = true;
+        settingsWarning = null;
+        if (rootChanged)
+        {
+            library = new ProfileLibrary(saved.ProfilesFolder);
+            LoadLibrary(null);
+        }
+        ApplyAppearance();
+    }
+
+    private void SaveLocalPlayers(string[] players, string? defaultPlayer)
+    {
+        var saved = settings with { LocalPlayers = players, DefaultPlayer = defaultPlayer };
+        settingsStore.Save(saved);
+        settings = saved;
+        UpdateAccountButton();
+        if (activeInstall is null && activeLaunch is null)
+            UpdateLaunchPanel();
+    }
+
+    private void LoadLibrary(Guid? preferredProfileId, bool reveal = false)
+    {
+        profiles = library.Load(out libraryWarning);
+        RefreshLibrary(preferredProfileId, reveal);
+        UpdateLaunchPanel();
+    }
+
+    private void RefreshLibrary(Guid? preferredProfileId = null, bool reveal = false)
+    {
+        var tiles = profiles.Select(profile =>
+        {
+            LibraryStatus status = profile.Pack is not null
+                ? (File.Exists(Path.Combine(library.FilesFolder(profile), profile.Pack.ArchiveName))
+                    ? LibraryStatus.Archive : LibraryStatus.MissingArchive)
+                : IsProfileInstalled(profile) ? LibraryStatus.Installed
+                : profile.HasGameContent ? LibraryStatus.FilesReady : LibraryStatus.Pending;
+            return new LibraryTile(profile, status, SupportsLaunch(profile) || status == LibraryStatus.Archive);
+        }).OrderBy(tile => tile.Status switch { LibraryStatus.Installed => 0, LibraryStatus.Archive => 1, _ => 2 })
+            .ThenBy(tile => tile.Profile.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
+        LibraryPage.UpdateCollection(tiles, libraryWarning, preferredProfileId, reveal);
+    }
+
+    private void EditProfile(GameProfile profile) => EditProfile(profile, focusGroup: false);
+
+    private async void EditProfile(GameProfile profile, bool focusGroup, bool focusLaunch = false)
+    {
+        bool IsAvailable(GameProfile edited) => !IsBusy && IsProfileInstalled(edited);
+        var editor = new ProfileEditorWindow(library, profile, settings, IsAvailable, !IsBusy)
+        {
+            Owner = this
+        };
+        if (focusGroup)
+            editor.FocusGroup();
+        if (focusLaunch)
+            editor.FocusLaunch();
+        editor.ShowDialog();
+        if (editor.SavedProfile is not GameProfile updated)
+            return;
+
+        LoadLibrary(updated.Id, reveal: true);
+        RememberProfile(updated);
+        if (editor.PlayTarget is QuickPlayTarget target && IsAvailable(updated))
+            await LaunchLocalGameAsync(updated, target);
+    }
+
+    private async void CreateProfile()
+    {
+        var dialog = new CreateProfileWindow(library, GameDownloads) { Owner = this, QueueDownloads = true };
+        if (dialog.ShowDialog() != true)
+            return;
+        if (dialog.QueuedJob is PackInstallJob job)
+        {
+            await EnqueuePackAsync(job);
+            return;
+        }
+        if (dialog.CreatedProfile is not GameProfile profile)
+            return;
+
+        LoadLibrary(profile.Id, reveal: true);
+        RememberProfile(profile);
+        WriteJournal($"Создан профиль «{profile.Name}». {profile.Summary}.");
+        if (profile.HasGameContent && SupportsLaunch(profile) && !IsProfileInstalled(profile))
+            await InstallProfileAsync(profile);
+    }
+
+    private async void RunSelectedProfile(GameProfile profile) => await RunProfileAsync(profile);
+
+    private async Task InstallSavedArchiveAsync(GameProfile profile, PackReference source)
+    {
+        GameProfile? installed = null;
+        var catalog = CreateInstallationCatalog();
+        string? key = CatalogCredential.Read();
+        string path = Path.Combine(library.FilesFolder(profile), source.ArchiveName);
+        var progress = new Progress<int>(value => ShowProfileProgress(profile, new("Устанавливаем из архива", value, 100)));
+        await RunProfileFileWork("Читаем архив сборки…", "Установленная сборка добавлена в библиотеку.", async token =>
+        {
+            const string suffix = " — установлено";
+            string name = profile.Name[..Math.Min(profile.Name.Length, 64 - suffix.Length)].TrimEnd() + suffix;
+            installed = await library.CreateAsync(name, profile.MinecraftVersion, profile.Loader, source,
+                (destination, cancellation) => PackArchive.CopyAsync(path, destination, cancellation), token,
+                profile.Group, iconUrl: profile.IconUrl,
+                installArchive: (archive, game, cancellation) => catalog.InstallCatalogArchiveAsync(source.Provider, archive, game, key, progress, cancellation));
+        }, () => installed?.Id);
+        if (installed is not null && SupportsLaunch(installed) && !IsProfileInstalled(installed))
+            await InstallProfileAsync(installed);
+    }
+
+    internal async Task OpenShortcutAsync(Guid id)
+    {
+        if (profiles.FirstOrDefault(profile => profile.Id == id) is not GameProfile selected)
+        {
+            SetLaunchStatus("Сборка из ярлыка не найдена. Проверьте папку профилей.", warning: true);
+            return;
+        }
+
+        RefreshLibrary(id, reveal: true);
+        RememberProfile(selected);
+        if (IsProfileInstalled(selected))
+            await RunProfileAsync(selected);
+        else
+            UpdateLaunchPanel();
+    }
+
+    private void StopGame()
+    {
+        if (gameProcess is not Process process || runningProfileId != LibraryPage.SelectedProfile?.Id)
+            return;
+        try
+        {
+            if (!process.HasExited)
+            {
+                if (process.CloseMainWindow())
+                    SetLaunchStatus("Закрываем Minecraft…");
+                else
+                    SetLaunchStatus("Minecraft занят. Закройте его окно или повторите попытку.", warning: true);
+            }
+        }
+        catch (Exception error) when (error is InvalidOperationException or Win32Exception)
+        {
+            WriteJournal(error.Message);
+        }
+    }
+
+    private async void ExportProfile(GameProfile profile)
+    {
+        if (IsBusy)
+            return;
+        var picker = new SaveFileDialog { Filter = "Резервная копия ZIP (*.zip)|*.zip", FileName = "Lunokub-profile.zip",
+            DefaultExt = ".zip", AddExtension = true };
+        if (picker.ShowDialog(this) == true)
+            await RunProfileFileWork("Экспортируем сборку…", "Резервная копия сохранена.",
+                token => library.ExportAsync(profile, picker.FileName, token));
+    }
+
+    private async void CopyProfile(GameProfile profile)
+    {
+        if (IsBusy)
+            return;
+        GameProfile? copy = null;
+        await RunProfileFileWork("Копируем сборку…", "Копия добавлена в библиотеку.", async token =>
+        {
+            copy = await library.DuplicateAsync(profile, token);
+        }, () => copy?.Id);
+    }
+
+    private async void TogglePin(GameProfile profile)
+    {
+        await RunProfileFileWork("Сохраняем библиотеку…", profile.IsPinned ? "Сборка откреплена." : "Сборка закреплена.", _ =>
+        {
+            library.Update(profile, current => current with { IsPinned = !current.IsPinned });
+            return Task.CompletedTask;
+        }, () => profile.Id);
+    }
+
+    private async void RestoreBackup(GameProfile profile)
+    {
+        GameProfile? restored = null;
+        await RunProfileFileWork("Восстанавливаем резервную копию…", "Восстановленная сборка добавлена в библиотеку.", async token =>
+        {
+            restored = await library.RestoreBackupAsync(profile, token);
+        }, () => restored?.Id);
+    }
+
+    private async void UpdateInstalledPack(GameProfile profile)
+    {
+        if (IsBusy || profile.InstalledPack is not PackReference source)
+            return;
+        var catalog = CreateInstallationCatalog();
+        string? key = CatalogCredential.Read();
+        PackFile[] releases = [];
+        var pack = new CatalogPack(source.Provider, source.ProjectId, profile.Name, "");
+        await RunProfileFileWork("Проверяем версии сборки…", "Проверка обновлений завершена.", async token =>
+        {
+            var files = (await catalog.ReleasesAsync(pack, key, token))
+                .Where(file => source.Provider == PackProvider.Ftb || file.CanDownload).ToArray();
+            int current = Array.FindIndex(files, file => file.Id == source.ReleaseId);
+            releases = current == 0 ? [] : current < 0 ? files : files[..current];
+        });
+        if (!IsVisible)
+            return;
+        if (releases.Length == 0)
+        {
+            if (Status.Text == "Проверка обновлений завершена.")
+                SetLaunchStatus("Доступных обновлений сборки нет.");
+            return;
+        }
+        var picker = new PackUpdateWindow(profile, releases) { Owner = this };
+        if (picker.ShowDialog() != true || picker.SelectedRelease is not PackFile release)
+            return;
+
+        GameProfile? updated = null;
+        var reference = source with { ReleaseId = release.Id, ReleaseName = release.Title };
+        var archiveProgress = new Progress<int>(value => ShowProfileProgress(profile, new("Скачиваем архив обновления", value, 100)));
+        var modProgress = new Progress<int>(value => ShowProfileProgress(profile, new("Скачиваем файлы обновления", value, 100)));
+        await RunProfileFileWork("Создаём резервную копию…", "Обновлённая сборка добавлена в библиотеку.", async token =>
+        {
+            updated = source.Provider == PackProvider.Ftb
+                ? await library.UpdateFtbPackAsync(profile, reference, release,
+                    (game, cancellation) => catalog.DownloadFtbPackAsync(pack, release, game, modProgress, cancellation), token)
+                : await library.UpdatePackAsync(profile, reference,
+                (path, cancellation) => catalog.DownloadPackFileAsync(source.Provider, release, path, archiveProgress, cancellation),
+                (path, game, cancellation) => catalog.InstallCatalogArchiveAsync(source.Provider, path, game, key, modProgress, cancellation),
+                token);
+        }, () => updated?.Id);
+        if (updated is not null && SupportsLaunch(updated) && !IsProfileInstalled(updated))
+            await InstallProfileAsync(updated);
+    }
+
+    private GameCatalog CreateInstallationCatalog()
+    {
+        string cache = library.DownloadCache;
+        return new GameCatalog(GameDownloads)
+        {
+            DownloadCache = cache,
+            RequestCurseFileAsync = (file, token) => CurseManualDownloadWindow.RequestAsync(this, file, cache, token),
+            RequestCurseFilesAsync = (files, token) => CurseManualBatchWindow.RequestAsync(this, files, cache, token)
+        };
+    }
+
+    private void ShowProfileProgress(GameProfile profile, VanillaInstaller.ProgressUpdate update)
+    {
+        if (!IsBusy)
+            return;
+        LibraryPage.ShowInstallProgress(profile.Id, update);
+        Status.Text = update.Total > 0 ? $"{update.Stage} · {update.Completed} из {update.Total}" : update.Stage;
+    }
+
+    private async void DeleteProfile(GameProfile profile)
+    {
+        if (IsBusy || MessageBox.Show(this, $"Переместить «{profile.Name}» вместе с мирами и файлами в корзину Lunokub?",
+                "Удаление сборки", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+            return;
+
+        await RunProfileFileWork("Перемещаем сборку в корзину…", "Сборка в корзине Lunokub. Восстановить её можно через меню «Папки».",
+            _ =>
+            {
+                library.Recycle(profile);
+                return Task.CompletedTask;
+            });
+    }
+
+    private async void RestoreProfile()
+    {
+        if (IsBusy)
+            return;
+
+        Guid? id = null;
+        await RunProfileFileWork("Проверяем корзину…", "Сборка восстановлена.", _ =>
+        {
+            id = library.RestoreLatest() ?? throw new IOException("Корзина Lunokub пуста.");
+            return Task.CompletedTask;
+        }, () => id);
+    }
+
+    private async Task RunProfileFileWork(string message, string success, Func<CancellationToken, Task> work,
+        Func<Guid?>? select = null)
+    {
+        if (IsBusy)
+            return;
+
+        profileFileWork = true;
+        UpdateLaunchPanel();
+        SetLaunchStatus(message);
+        string? failure = null;
+        PackFile? manual = null;
+        try
+        {
+            CancellationToken token = windowLifetime.Token;
+            await Task.Run(() => work(token), token);
+        }
+        catch (OperationCanceledException)
+        {
+            failure = "Операция отменена.";
+        }
+        catch (CurseManualFileException error)
+        {
+            failure = error.Message + " Укажите файл и повторите установку.";
+            manual = error.File;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or
+            NotSupportedException or InvalidOperationException or InvalidDataException or Win32Exception or
+            HttpRequestException or JsonException or KeyNotFoundException or FormatException)
+        {
+            failure = $"Не удалось выполнить операцию. {error.Message}";
+        }
+        finally
+        {
+            profileFileWork = false;
+        }
+
+        if (!IsVisible)
+            return;
+        Guid? selectedId = failure is null ? select?.Invoke() : null;
+        LoadLibrary(selectedId ?? LibraryPage.SelectedProfile?.Id, reveal: selectedId is not null);
+        if (selectedId is not null && LibraryPage.SelectedProfile is GameProfile selected)
+            RememberProfile(selected);
+        SetLaunchStatus(failure ?? success, warning: failure is not null);
+        if (manual is not null)
+        {
+            manualCurseFile = manual;
+            DiagnosisButton.Content = "Указать файл…";
+            DiagnosisButton.Visibility = Visibility.Visible;
+        }
+        WriteJournal(failure ?? success);
+    }
+
+    private void CreateProfileShortcut(GameProfile profile)
+    {
+        var picker = new SaveFileDialog { Filter = "Ярлык Windows (*.lnk)|*.lnk", DefaultExt = ".lnk", AddExtension = true,
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), FileName = $"Lunokub {profile.MinecraftVersion}.lnk" };
+        if (picker.ShowDialog(this) != true)
+            return;
+        try
+        {
+            ProfileShortcut.Save(picker.FileName, profile, Path.Combine(AppContext.BaseDirectory, "Lunokub.exe"));
+            SetLaunchStatus("Ярлык сборки сохранён.");
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or COMException or InvalidOperationException)
+        {
+            SetLaunchStatus($"Не удалось создать ярлык. {error.Message}", warning: true);
+        }
+    }
+
+    private void OpenProfileFolder(GameProfile profile)
+    {
+        string path = library.FilesFolder(profile);
+        if (!Directory.Exists(path))
+        {
+            LibraryPage.ShowFolderError("Папка профиля отсутствует. Возможно, её переместили или удалили.");
+            return;
+        }
+
+        OpenDirectory(path);
+    }
+
+    private void OpenDirectory(string path, bool create = false)
+    {
+        try
+        {
+            if (create)
+                Directory.CreateDirectory(path);
+            using var folder = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        }
+        catch (Exception error) when (error is Win32Exception or IOException or UnauthorizedAccessException)
+        {
+            SetLaunchStatus($"Не удалось открыть папку. {error.Message}", warning: true);
+        }
+    }
+
+    private void ProfileSelectionChanged(GameProfile? profile)
+    {
+        if (activeInstall is null && activeLaunch is null)
+            UpdateLaunchPanel();
+        else
+            UpdatePlaytime();
+        if (profile is not null)
+            RememberProfile(profile);
+    }
+
+    private void UpdateLaunchPanel()
+    {
+        bool installing = activeInstall is not null;
+        bool launching = activeLaunch is not null;
+        LibraryPage.SetBusy(IsBusy, runningProfileId);
+        LibraryPage.SetContinueProfile(profiles.Where(profile => profile.LastPlayed.HasValue)
+            .OrderByDescending(profile => profile.LastPlayed).FirstOrDefault(IsProfileInstalled));
+        RefreshButton.IsEnabled = !IsBusy && !refreshingCatalog;
+        CancelInstallButton.Visibility = installing || (launching && gameProcess is null) ? Visibility.Visible : Visibility.Collapsed;
+        CancelInstallButton.IsEnabled = (activeInstall ?? activeLaunch)?.IsCancellationRequested == false;
+        InstallProgress.Visibility = installing ? Visibility.Visible : Visibility.Collapsed;
+        UpdatePlaytime();
+
+        if (!IsBusy)
+        {
+            string message = LibraryPage.SelectedProfile switch
+            {
+                null => profiles.Length == 0 ? "Добавьте первую игру." : "Выберите сборку.",
+                { Pack: not null } profile => File.Exists(Path.Combine(library.FilesFolder(profile), profile.Pack.ArchiveName))
+                    ? "Сборку можно установить из сохранённого архива."
+                    : "Архив сборки не найден.",
+                { HasGameContent: true } profile when !SupportsLaunch(profile) => "Файлы сборки готовы. Запуск с этим загрузчиком пока недоступен.",
+                GameProfile profile when !SupportsLaunch(profile) => "Доступен запуск релизов Minecraft от 1.20.1 на Windows x64.",
+                GameProfile profile when IsProfileInstalled(profile) => $"Локальный запуск · {LocalNickname}",
+                GameProfile profile => $"Ожидает установки · {profile.Summary}"
+            };
+            SetLaunchStatus(message);
+        }
+    }
+
+    private void UpdatePlaytime()
+    {
+        long liveSeconds = (long)(sessionClock?.Elapsed.TotalSeconds ?? 0);
+        decimal total = profiles.Sum(profile => (decimal)Math.Max(0, profile.PlaySeconds)) + liveSeconds;
+        TotalPlaytime.Text = $"Общее время · {FormatPlaytime((long)Math.Min(total, long.MaxValue))}";
+        var selected = LibraryPage.SelectedProfile;
+        ProfilePlaytime.Visibility = selected is null ? Visibility.Collapsed : Visibility.Visible;
+        if (selected is null)
+            return;
+
+        string last = selected.LastPlayed is DateTimeOffset launch ? launch.ToLocalTime().ToString("dd.MM.yyyy HH:mm") : "ещё не запускали";
+        long session = selected.Id == runningProfileId ? liveSeconds : selected.LastSessionSeconds;
+        decimal profileTotal = Math.Max(0, selected.PlaySeconds) + (selected.Id == runningProfileId ? (decimal)liveSeconds : 0);
+        ProfilePlaytime.Text = $"Последний запуск · {last}  |  Сессия · {FormatPlaytime(session)}  |  В сборке · {FormatPlaytime((long)Math.Min(profileTotal, long.MaxValue))}";
+        int memory = (selected.Overrides?.Apply(settings) ?? settings).MaxMemoryMiB;
+        ProfilePlaytime.Text += $"  |  RAM · {memory} МиБ";
+        if (selected.RecommendedMemoryMiB is int recommended)
+            ProfilePlaytime.Text += $" (рекомендуется {recommended} МиБ)";
+        ProfilePlaytime.ToolTip = ProfilePlaytime.Text;
+    }
+
+    private static string FormatPlaytime(long seconds)
+    {
+        seconds = Math.Max(0, seconds);
+        return seconds switch
+        {
+            >= 86400 => $"{seconds / 86400} д {seconds / 3600 % 24} ч {seconds / 60 % 60} мин",
+            >= 3600 => $"{seconds / 3600} ч {seconds / 60 % 60} мин",
+            >= 60 => $"{seconds / 60} мин {seconds % 60} с",
+            _ => $"{seconds} с"
+        };
+    }
+
+    private string LocalNickname => settings.DefaultPlayer ?? "Player";
+    private bool IsBusy => activeInstall is not null || activeLaunch is not null || profileFileWork;
+
+    private void RememberProfile(GameProfile profile)
+    {
+        if (!canRememberSelection || !settings.RememberProfile || profile.Id == settings.LastProfileId)
+            return;
+
+        var updated = settings with { LastProfileId = profile.Id };
+        try
+        {
+            settingsStore.Save(updated);
+            settings = updated;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            WriteJournal($"Не удалось запомнить профиль. {error.Message}");
+        }
+    }
+
+    private static bool SupportsLaunch(GameProfile profile) =>
+        VanillaInstaller.Supports(profile) || ModLoaderInstaller.Supports(profile);
+
+    private bool IsProfileInstalled(GameProfile profile) => profile.Loader != ModLoader.Vanilla
+        ? ModLoaderInstaller.FindInstallation(gameCache, profile) is not null &&
+          installer.IsInstalled(ModLoaderInstaller.BaseProfile(profile))
+        : installer.IsInstalled(profile);
+
+    private async void ContinueProfile(GameProfile profile)
+    {
+        if (IsBusy || !IsProfileInstalled(profile))
+            return;
+        RefreshLibrary(profile.Id, reveal: true);
+        RememberProfile(profile);
+        await RunProfileAsync(profile);
+    }
+
+    private Task RunProfileAsync(GameProfile profile) =>
+        !IsBusy && SupportsLaunch(profile) && IsProfileInstalled(profile)
+            ? LaunchLocalGameAsync(profile) : Task.CompletedTask;
+
+    private async void InstallSelectedProfile(GameProfile profile)
+    {
+        if (IsBusy)
+            return;
+        if (profile.Pack is PackReference source)
+        {
+            await InstallSavedArchiveAsync(profile, source);
+            return;
+        }
+        if (SupportsLaunch(profile) && !IsProfileInstalled(profile))
+            await InstallProfileAsync(profile);
+    }
+
+    private async Task LaunchLocalGameAsync(GameProfile profile, QuickPlayTarget? target = null)
+    {
+        using var request = new CancellationTokenSource();
+        activeLaunch = request;
+        string player = LocalNickname;
+        string gameFolder = library.GameFolder(profile);
+        LauncherSettings launchSettings = profile.Overrides?.Apply(settings) ?? settings;
+        UpdateLaunchPanel();
+        SetLaunchStatus($"Подготавливаем Minecraft {profile.MinecraftVersion} для {player}…");
+        WriteJournal($"Локальный запуск «{profile.Name}» под ником {player}.");
+
+        string outcome = "Minecraft закрыт.";
+        bool failed = false;
+        bool needsJava = false;
+        string? diagnostic = null;
+        int observedStartupStage = 0;
+        int displayedStartupStage = 0;
+        WindowState? stateBeforeGame = null;
+        try
+        {
+            using LocalGame game = await Task.Run(() => localGame.StartAsync(profile, gameFolder, player, launchSettings, line =>
+            {
+                QueueGameLog(line);
+                if (line.StartsWith("Скачиваем Java ", StringComparison.Ordinal) ||
+                    line.StartsWith("Проверяем и распаковываем Java ", StringComparison.Ordinal))
+                    Dispatcher.BeginInvoke(() => { if (activeLaunch == request && gameProcess is null) SetLaunchStatus(line); });
+                int stage = DetectStartupStage(line);
+                if (stage > Volatile.Read(ref observedStartupStage))
+                {
+                    int previous;
+                    do { previous = Volatile.Read(ref observedStartupStage); }
+                    while (stage > previous && Interlocked.CompareExchange(ref observedStartupStage, stage, previous) != previous);
+                    if (stage > previous)
+                        Dispatcher.BeginInvoke(() => RenderStartupStage(stage));
+                }
+                if (diagnostic is null && DescribeCrash(line) is string explanation)
+                    Interlocked.CompareExchange(ref diagnostic, explanation, null);
+            }, request.Token, target));
+            gameProcess = game.Process;
+            runningProfileId = profile.Id;
+            sessionClock = Stopwatch.StartNew();
+            playtimeTimer.Start();
+            UpdatePlayHistory(profile, current => current with { LastPlayed = DateTimeOffset.UtcNow, LastSessionSeconds = 0 });
+            UpdateLaunchPanel();
+            RenderStartupStage(Math.Max(1, Volatile.Read(ref observedStartupStage)));
+            if (launchSettings.MinimizeOnLaunch && WindowState != WindowState.Minimized)
+            {
+                stateBeforeGame = WindowState;
+                WindowState = WindowState.Minimized;
+            }
+
+            await game.Process.WaitForExitAsync();
+            int exitCode = game.Process.ExitCode;
+            failed = exitCode != 0;
+            if (failed)
+                outcome = diagnostic ?? $"Minecraft завершился с кодом {exitCode}. Подробности в журнале.";
+        }
+        catch (OperationCanceledException) when (request.IsCancellationRequested)
+        {
+            outcome = "Подготовка запуска отменена.";
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or
+                                       InvalidOperationException or JsonException or KeyNotFoundException or
+                                       FormatException or ArgumentException or Win32Exception or HttpRequestException)
+        {
+            failed = true;
+            outcome = error.Message;
+            needsJava = error is GameJavaException;
+        }
+        finally
+        {
+            DrainGameLog();
+            TimeSpan? elapsed = sessionClock?.Elapsed;
+            playtimeTimer.Stop();
+            sessionClock = null;
+            if (elapsed is TimeSpan session)
+                UpdatePlayHistory(profile, current => current.RecordSession(session));
+            activeLaunch = null;
+            gameProcess = null;
+            runningProfileId = null;
+            UpdateLaunchPanel();
+        }
+        WriteJournal(outcome);
+        if (closeAfterGame)
+        {
+            Close();
+            return;
+        }
+        if (failed)
+            ShowFailure(profile, outcome, needsJava);
+        else
+            SetLaunchStatus(outcome);
+        if (launchSettings.RestoreAfterGame && stateBeforeGame is WindowState previous && WindowState == WindowState.Minimized)
+            WindowState = previous;
+        if (failed && !needsJava && launchSettings.ShowJournalOnCrash && IsVisible)
+        {
+            if (WindowState == WindowState.Minimized)
+                WindowState = WindowState.Normal;
+            ShowJournal();
+        }
+
+        void RenderStartupStage(int stage)
+        {
+            if (activeLaunch != request || stage <= displayedStartupStage)
+                return;
+            displayedStartupStage = stage;
+            SetLaunchStatus(stage switch
+            {
+                2 => "Загружаем моды и библиотеки…",
+                3 => "Загружаем текстуры и звуки…",
+                4 => $"Игра готова · {player}",
+                _ => $"Запускаем Minecraft · {player}"
+            });
+        }
+    }
+
+    private static int DetectStartupStage(string line)
+    {
+        if (line.Contains("Minecraft resource reload: FINISHED", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("Game startup took", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("Preparing spawn area", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("Joined the game", StringComparison.OrdinalIgnoreCase) ||
+            (line.Contains("Created:", StringComparison.Ordinal) &&
+             line.Contains("textures/atlas/gui.png-atlas", StringComparison.Ordinal)))
+            return 4;
+        if (line.Contains("Reloading ResourceManager", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("Sound engine started", StringComparison.OrdinalIgnoreCase))
+            return 3;
+        if (line.Contains("ModLauncher", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("Fabric Loader", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("FMLLoader", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("Loading mods", StringComparison.OrdinalIgnoreCase))
+            return 2;
+        return 0;
+    }
+
+    private void UpdatePlayHistory(GameProfile profile, Func<GameProfile, GameProfile> apply)
+    {
+        try
+        {
+            library.Update(profile, apply);
+            LoadLibrary(LibraryPage.SelectedProfile?.Id);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or JsonException)
+        {
+            WriteJournal($"Не удалось записать время игры. {error.Message}");
+        }
+    }
+
+    private async void RepairInstall(GameProfile profile)
+    {
+        if (!IsBusy && IsProfileInstalled(profile))
+            await InstallProfileAsync(profile, repair: true);
+    }
+
+    private async Task<bool> InstallProfileAsync(GameProfile profile, bool repair = false, CancellationToken queueToken = default)
+    {
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(queueToken, windowLifetime.Token);
+        activeInstall = request;
+        UpdateLaunchPanel();
+        CancelInstallButton.IsEnabled = true;
+        InstallProgress.IsIndeterminate = true;
+        InstallProgress.Value = 0;
+        SetLaunchStatus("Подключаемся к Mojang…");
+        WriteJournal($"Начата установка «{profile.Name}» ({profile.Summary}).");
+
+        string? failure = null;
+        string? detail = null;
+        bool needsJava = false;
+        var progress = new Progress<VanillaInstaller.ProgressUpdate>(update =>
+        {
+            if (activeInstall != request || request.IsCancellationRequested)
+                return;
+            InstallProgress.IsIndeterminate = update.Total == 0;
+            ShowProfileProgress(profile, update);
+            if (update.Total == 0)
+            {
+                Status.Text = update.Stage;
+                return;
+            }
+            InstallProgress.Maximum = update.Total;
+            InstallProgress.Value = update.Completed;
+            Status.Text = $"{update.Stage}: {InstallProgress.Value:0} из {update.Total}.";
+        });
+
+        try
+        {
+            var launchSettings = profile.Overrides?.Apply(settings) ?? settings;
+            await Task.Run(async () =>
+            {
+                bool hasLoader = profile.Loader != ModLoader.Vanilla;
+                var baseProfile = hasLoader ? ModLoaderInstaller.BaseProfile(profile) : profile;
+                if (!hasLoader || repair || !installer.IsInstalled(baseProfile))
+                    await installer.InstallAsync(baseProfile, progress, request.Token);
+                if (hasLoader)
+                    await modLoaderInstaller.InstallAsync(profile, launchSettings, progress, QueueGameLog, request.Token);
+            });
+        }
+        catch (OperationCanceledException) when (request.IsCancellationRequested)
+        {
+            failure = "Установка отменена. Проверенные файлы сохранены.";
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or HttpRequestException or
+                                       InvalidDataException or JsonException or KeyNotFoundException or
+                                       InvalidOperationException or FormatException or ArgumentException or OperationCanceledException or Win32Exception)
+        {
+            failure = "Не удалось установить игру.";
+            detail = error.Message;
+            needsJava = error is GameJavaException;
+        }
+        finally
+        {
+            activeInstall = null;
+            RefreshLibrary(profile.Id);
+            UpdateLaunchPanel();
+        }
+
+        if (failure is not null)
+        {
+            WriteJournal(detail is null ? failure : $"{failure} {detail}");
+            string message = detail is null ? failure : $"{failure} {detail}";
+            if (detail is not null)
+                ShowFailure(profile, message, needsJava);
+            else
+                SetLaunchStatus(message, warning: true);
+            return false;
+        }
+        else
+        {
+            WriteJournal($"Файлы {profile.Summary} установлены.");
+            SetLaunchStatus("Установка завершена. Можно запускать Minecraft.");
+            return true;
+        }
+    }
+
+    private void CancelInstall(object sender, RoutedEventArgs e)
+    {
+        if (activeInstall is not null)
+            activeInstall.Cancel();
+        else if (gameProcess is null)
+            activeLaunch?.Cancel();
+        CancelInstallButton.IsEnabled = false;
+        SetLaunchStatus("Останавливаем загрузку…");
+    }
+
+    private void SetLaunchStatus(string message, bool warning = false)
+    {
+        manualCurseFile = null;
+        DiagnosisButton.Visibility = Visibility.Collapsed;
+        Status.Text = message;
+        StatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, warning ? "Warning" : "Mint");
+        (UIElementAutomationPeer.FromElement(Status) ?? UIElementAutomationPeer.CreatePeerForElement(Status))
+            ?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+    }
+
+    private void ShowFailure(GameProfile profile, string message, bool needsJava)
+    {
+        SetLaunchStatus(message, warning: true);
+        javaHelpProfile = needsJava ? profile : null;
+        DiagnosisButton.Content = needsJava ? "Настройки Java" : "Журнал";
+        DiagnosisButton.Visibility = Visibility.Visible;
+    }
+
+    private async void OpenDiagnosis(object sender, RoutedEventArgs e)
+    {
+        if (manualCurseFile is PackFile file)
+        {
+            var picker = new OpenFileDialog { Title = $"Укажите файл «{file.Title}»", FileName = file.Title, CheckFileExists = true };
+            if (picker.ShowDialog(this) != true)
+                return;
+            try
+            {
+                await PackArchive.SupplyManualFileAsync(library.DownloadCache, file, picker.FileName, windowLifetime.Token);
+                SetLaunchStatus("Файл проверен. Повторите установку, чтобы продолжить.");
+            }
+            catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or OperationCanceledException)
+            {
+                SetLaunchStatus(error.Message, warning: true);
+                manualCurseFile = file;
+                DiagnosisButton.Visibility = Visibility.Visible;
+            }
+        }
+        else if (javaHelpProfile is GameProfile profile)
+        {
+            if (profile.Overrides?.Java is not null)
+                EditProfile(profile, focusGroup: false, focusLaunch: true);
+            else
+                ShowSettings(java: true);
+        }
+        else
+            ShowJournal();
+    }
+
+    private static string? DescribeCrash(string line)
+    {
+        if (line.Contains("OutOfMemoryError", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("Could not reserve enough space", StringComparison.OrdinalIgnoreCase))
+            return "Minecraft не удалось выделить память. Проверьте лимит памяти в настройках запуска.";
+        if (line.Contains("ModResolutionException", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("Incompatible mods found", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("Missing or unsupported mandatory dependencies", StringComparison.OrdinalIgnoreCase))
+            return "Обнаружена несовместимость модов или отсутствует зависимость. Названия указаны в журнале.";
+        if (line.Contains("GLFW error", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("Failed to create window", StringComparison.OrdinalIgnoreCase))
+            return "Minecraft не смог открыть игровое окно. Подробности графической ошибки указаны в журнале.";
+        return null;
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        meteorTimer.Stop();
+        playtimeTimer.Stop();
+        SaveJournalSnapshot();
+        activeInstall?.Cancel();
+        activeLaunch?.Cancel();
+        windowLifetime.Cancel();
+        windowLifetime.Dispose();
+        base.OnClosed(e);
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (gameProcess is not null && sessionClock is not null)
+        {
+            closeAfterGame = true;
+            e.Cancel = true;
+            Hide();
+        }
+        base.OnClosing(e);
+    }
+
+    private void SaveJournalSnapshot()
+    {
+        try
+        {
+            Directory.CreateDirectory(LogsFolder);
+            File.WriteAllLines(Path.Combine(LogsFolder, "launcher.log"), journal);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            WriteJournal($"Не удалось сохранить журнал. {error.Message}");
+        }
+    }
+
+    private void WriteJournal(string message)
+    {
+        string timestamp = settings.UseSystemFormats
+            ? DateTime.Now.ToString("T", CultureInfo.CurrentCulture)
+            : DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+        journal.Add($"[{timestamp}] {message}");
+        if (journal.Count > 2500)
+            journal.RemoveRange(0, 100);
+    }
+
+    private void QueueGameLog(string line)
+    {
+        if (Interlocked.Increment(ref queuedLogLines) > 2500)
+        {
+            Interlocked.Decrement(ref queuedLogLines);
+            return;
+        }
+
+        pendingGameLog.Enqueue(line);
+        ScheduleLogDrain();
+    }
+
+    private void ScheduleLogDrain()
+    {
+        if (Interlocked.Exchange(ref logDispatchScheduled, 1) == 0)
+            Dispatcher.BeginInvoke(() => DrainGameLog(200), DispatcherPriority.Background);
+    }
+
+    private void DrainGameLog(int maxLines = 2500)
+    {
+        for (int i = 0; i < maxLines && pendingGameLog.TryDequeue(out string? line); i++)
+        {
+            Interlocked.Decrement(ref queuedLogLines);
+            WriteJournal("[Minecraft] " + line);
+        }
+
+        Interlocked.Exchange(ref logDispatchScheduled, 0);
+        if (!pendingGameLog.IsEmpty)
+            ScheduleLogDrain();
+    }
+
+    private void ShowJournal() => ShowJournal(this);
+
+    private void ShowJournal(Window owner)
+    {
+        new JournalWindow(string.Join(Environment.NewLine, journal)) { Owner = owner }.ShowDialog();
+    }
+
+    private void MinimizeWindow(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
+
+    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    {
+        base.OnRenderSizeChanged(sizeInfo);
+        if (FoldersLabel is null)
+            return;
+
+        Visibility labels = ActualWidth >= 800 ? Visibility.Visible : Visibility.Collapsed;
+        FoldersLabel.Visibility = HelpLabel.Visibility = RefreshLabel.Visibility = labels;
+    }
+
+    private void ToggleMaximized(object sender, RoutedEventArgs e)
+    {
+        if (WindowState == WindowState.Maximized)
+            SystemCommands.RestoreWindow(this);
+        else
+            SystemCommands.MaximizeWindow(this);
+    }
+
+    protected override void OnStateChanged(EventArgs e)
+    {
+        base.OnStateChanged(e);
+        UpdateMeteorSchedule();
+        if (MaximizeGlyph is null)
+            return;
+
+        bool maximized = WindowState == WindowState.Maximized;
+        var title = maximized ? "Восстановить" : "Развернуть";
+        MaximizeGlyph.Text = maximized ? "\uE923" : "\uE922";
+        MaximizeButton.ToolTip = title;
+        AutomationProperties.SetName(MaximizeButton, title);
+    }
+
+    private void CloseWindow(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(this);
+}

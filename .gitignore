@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.dpapi
+.env
+.env.*
+settings.json
+release-feed.txt
+pack-install-queue.json

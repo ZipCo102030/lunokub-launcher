@@ -1,0 +1,114 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DrawingImage x:Key="VanillaSourceIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#73B465" Geometry="M 2,7 L 12,2 22,7 12,12 Z"/>
+                <GeometryDrawing Brush="#A07755" Geometry="M 2,7 L 12,12 12,23 2,18 Z"/>
+                <GeometryDrawing Brush="#795240" Geometry="M 12,12 L 22,7 22,18 12,23 Z"/>
+                <GeometryDrawing Brush="#548B56" Geometry="M 2,7 L 12,12 12,16 9,14.5 9,16.5 6,15 6,12.5 2,10.5 Z"/>
+                <GeometryDrawing Brush="#396F4D" Geometry="M 12,12 L 22,7 22,11 19,12.5 19,15 16,16.5 16,14 12,16 Z"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="ImportSourceIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#AB7839" Geometry="M 2,5 H 9 L 12,8 H 22 V 21 H 2 Z"/>
+                <GeometryDrawing Brush="#F1C671" Geometry="M 3,10 H 23 L 21,21 H 2 Z"/>
+                <GeometryDrawing Brush="#503827" Geometry="M 7,14 H 13 V 11 L 18,16 13,20 V 17 H 7 Z"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="AtSourceIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#65A24E" Geometry="M 2,4 L 12,10 22,4 20,16 15,21 15,14 12,12 9,14 9,21 4,16 Z"/>
+                <GeometryDrawing Brush="#3C7242" Geometry="M 12,10 L 22,4 20,16 15,21 15,14 12,12 Z"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="CurseForgeSourceIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#EB704D" Geometry="M 1,6 H 23 L 19,10 15,11 14,15 H 18 V 19 H 6 V 16 H 9 L 10,12 6,11 Z"/>
+                <GeometryDrawing Brush="#B94D43" Geometry="M 5,18 H 19 V 21 H 5 Z"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="FtbSourceIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#789D49" Geometry="M 1,6 H 7 V 8.5 H 3.5 V 11 H 6.5 V 13.5 H 3.5 V 18 H 1 Z"/>
+                <GeometryDrawing Brush="#CF8B39" Geometry="M 8,6 H 15 V 8.5 H 12.75 V 18 H 10.25 V 8.5 H 8 Z"/>
+                <GeometryDrawing Brush="#D86454"
+                                 Geometry="F0 M 16,6 H 21 L 23,8 V 11 L 22,12 23,13 V 16 L 21,18 H 16 Z M 18.5,8.5 V 10.75 H 20.25 V 8.5 Z M 18.5,13.25 V 15.5 H 20.25 V 13.25 Z"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="ModrinthSourceIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Geometry="M 21,9 A 9.5,9.5 0 1 1 15,2.7 M 7,17 C 8,11 12,8 20,6 C 18,13 15,18 9,16 M 8,16 L 15,11">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#22A876" Thickness="2.1" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/>
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="TechnicSourceIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing>
+                    <GeometryDrawing.Geometry><EllipseGeometry Center="12,12" RadiusX="9.5" RadiusY="9.5"/></GeometryDrawing.Geometry>
+                    <GeometryDrawing.Pen><Pen Brush="#328AC4" Thickness="2"/></GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#328AC4" Geometry="M 6,7 H 18 V 10 H 13.5 V 18 H 10.5 V 10 H 6 Z"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <Style x:Key="SourceLink" TargetType="RadioButton" BasedOn="{StaticResource SidebarLink}">
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="27"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Image Width="19" Height="19" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <Image.Style>
+                                <Style TargetType="Image">
+                                    <Setter Property="Source" Value="{StaticResource FtbSourceIcon}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=RadioButton}}" Value="0">
+                                            <Setter Property="Source" Value="{StaticResource VanillaSourceIcon}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=RadioButton}}" Value="1">
+                                            <Setter Property="Source" Value="{StaticResource ModrinthSourceIcon}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=RadioButton}}" Value="2">
+                                            <Setter Property="Source" Value="{StaticResource CurseForgeSourceIcon}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=RadioButton}}" Value="3">
+                                            <Setter Property="Source" Value="{StaticResource ImportSourceIcon}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=RadioButton}}" Value="4">
+                                            <Setter Property="Source" Value="{StaticResource AtSourceIcon}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=RadioButton}}" Value="8">
+                                            <Setter Property="Source" Value="{StaticResource TechnicSourceIcon}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
+                        <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </Grid>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>
