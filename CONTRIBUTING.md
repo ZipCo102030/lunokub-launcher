@@ -1,18 +1,15 @@
 # Как помочь Lunokub
 
-## Сообщить об ошибке или поделиться идеей
+[English](#help-test-lunokub)
 
-Открой [Issues](https://github.com/Zxc88882763551/lunokub-launcher/issues/new/choose) и выбери подходящую форму. Для ошибок пригодятся версия Lunokub, версия Minecraft и конкретные шаги. Для идеи расскажи, что сейчас мешает и как могло бы работать удобнее.
+Открой [Issues](https://github.com/Zxc88882763551/lunokub-launcher/issues/new/choose) и выбери форму. Для ошибки укажи версии Lunokub и Minecraft, загрузчик модов и шаги, на которых возникла проблема. Для идеи расскажи, что сейчас мешает и как могло бы работать удобнее.
 
-## Предложить изменение в коде
+Проверь, что на скриншотах и в журналах нет личных данных.
 
-1. Создай ветку от `main`.
-2. Собери проект на Windows с .NET 10 SDK.
-3. Проверь изменение на отдельном экземпляре Minecraft, если оно касается файлов игры.
-4. Открой pull request. Коротко опиши, что изменилось и как это проверялось. Для изменений интерфейса приложи скриншот.
+# Help test Lunokub
 
-```powershell
-dotnet build Lunokub.csproj -c Release
-```
+[Русский](#как-помочь-lunokub)
 
-Для сборки установщика смотри [инструкцию в README](README.md#сборка-из-исходников).
+Open [Issues](https://github.com/Zxc88882763551/lunokub-launcher/issues/new/choose) and pick a form. For a bug, include the Lunokub and Minecraft versions, the mod loader, and the steps to reproduce it. For a feature request, describe what you’re trying to do and how the launcher could help.
+
+Check screenshots and logs for personal information before attaching them.

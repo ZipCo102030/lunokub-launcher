@@ -1,0 +1,51 @@
+<div align="center">
+  <img src="Assets/moon-island.png" width="104" alt="Lunokub logo">
+  <h1>Lunokub</h1>
+  <p>A Minecraft Java Edition launcher for Windows</p>
+  <p><a href="README.md">Русский</a> · <strong>English</strong></p>
+  <p>
+    <a href="https://github.com/Zxc88882763551/lunokub-launcher/releases"><strong>Download for Windows</strong></a> ·
+    <a href="https://github.com/Zxc88882763551/lunokub-launcher/issues/new/choose">Report an issue</a> ·
+    <a href="https://www.donationalerts.com/r/zipco_1">🌙 Support Lunokub</a>
+  </p>
+</div>
+
+Set up vanilla Minecraft, add a few mods, or try a full modpack from one library. Each instance has its own folder for worlds, mods, and settings.
+
+![The Lunokub library on first launch](docs/screenshots/library.png)
+
+## What’s available
+
+- **Versions and modpacks.** Install Vanilla, choose a mod loader, import archives, and organize instances into groups. Install an instance and launch it whenever you’re ready.
+- **Modrinth catalog.** Find mods, resource packs, and shaders for your Minecraft version and mod loader.
+- **Download queue.** Pause an installation and resume it later. Verified files stay in the cache.
+- **Appearance.** Choose from six themes, set your own wallpaper, or enable the shooting star in the night theme.
+
+<details>
+<summary>Preview the appearance settings</summary>
+
+![Appearance settings in a fresh Lunokub installation](docs/screenshots/appearance.png)
+
+</details>
+
+## Install on Windows
+
+1. Download the latest `Lunokub-Setup-…-Windows-x64.exe` from [Releases](../../releases).
+2. Open the installer, then launch Lunokub from the Start menu.
+3. Select **Add instance**, choose a Minecraft version, and install it. Select **Play** when the files are ready.
+
+The Windows x64 installer includes .NET. Open **Settings → Language** to choose Russian, English, Spanish, Brazilian Portuguese, French, German, Simplified Chinese, Japanese, Korean, or Turkish. Translation of additional hints and error messages is in progress.
+
+## Development and support
+
+Lunokub is in active development. Local profiles are available in the preview. Microsoft sign-in is pending.
+
+- [Report a bug or suggest a feature](https://github.com/Zxc88882763551/lunokub-launcher/issues/new/choose).
+- [Help test Lunokub](CONTRIBUTING.md#help-test-lunokub).
+- [Support development on DonationAlerts](https://www.donationalerts.com/r/zipco_1). Donations help test modpacks, fix bugs, and publish updates.
+
+## Developer
+
+**[ZipCo](https://github.com/Zxc88882763551)** created and develops Lunokub.
+
+Lunokub is an independent project with no affiliation with Mojang or Microsoft.

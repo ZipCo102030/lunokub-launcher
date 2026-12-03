@@ -2,6 +2,7 @@
   <img src="Assets/moon-island.png" width="104" alt="Логотип Lunokub">
   <h1>Lunokub</h1>
   <p>Лаунчер Minecraft Java Edition для Windows</p>
+  <p><strong>Русский</strong> · <a href="README.en.md">English</a></p>
   <p>
     <a href="https://github.com/Zxc88882763551/lunokub-launcher/releases"><strong>Скачать для Windows</strong></a> ·
     <a href="https://github.com/Zxc88882763551/lunokub-launcher/issues/new/choose">Сообщить об ошибке</a> ·
@@ -29,43 +30,26 @@
 
 ## Как установить
 
-1. Скачай `Lunokub-Windows-x64.zip` на странице [Releases](../../releases).
-2. Распакуй архив в отдельную папку и открой `Lunokub.exe`.
+1. Скачай актуальный `Lunokub-Setup-…-Windows-x64.exe` на странице [Releases](../../releases).
+2. Открой установщик и запусти Lunokub из меню «Пуск».
 3. Нажми **«Добавить экземпляр»**, выбери версию Minecraft и установи её. Когда файлы будут готовы, появится кнопка **«Запустить»**.
 
-Сборка рассчитана на Windows x64 и включает среду .NET. Java для Minecraft настраивается внутри лаунчера.
+Установщик рассчитан на Windows x64 и включает среду .NET. Язык можно поменять в **Параметры → Язык**. Доступны русский, английский, испанский, бразильский португальский, французский, немецкий, упрощённый китайский, японский, корейский и турецкий. Перевод дополнительных подсказок и сообщений об ошибках продолжается.
 
 ## Статус проекта
 
-Lunokub в активной разработке. В тестовой версии доступен локальный профиль. Вход Microsoft пока не подключён. Для каталога CurseForge разработчику нужен свой ключ в переменной среды `LUNOKUB_CURSEFORGE_API_KEY`; тестовый архив выпускается без ключа.
+Lunokub в активной разработке. В тестовой версии доступен локальный профиль. Вход Microsoft пока не подключён. Для поиска контента в тестовой версии доступен Modrinth.
 
 Если что-то не получилось, укажи в [Issues](../../issues) версию Lunokub, версию Minecraft и шаги, на которых возникла ошибка.
 
 ## Сообщество и поддержка
 
 - [Сообщить об ошибке или предложить функцию](https://github.com/Zxc88882763551/lunokub-launcher/issues/new/choose).
-- [Порядок работы с проектом](CONTRIBUTING.md) для тех, кто хочет помочь с кодом или тестированием.
+- [Как помочь с тестированием](CONTRIBUTING.md).
 - [Поддержать разработку через DonationAlerts](https://www.donationalerts.com/r/zipco_1). Донаты помогают тестировать сборки, исправлять ошибки и выпускать обновления.
 
 ## Разработчики
 
 - **[ZipCo](https://github.com/Zxc88882763551)** — создатель и разработчик Lunokub.
-
-## Сборка из исходников
-
-Понадобятся Windows x64 и .NET 10 SDK.
-
-```powershell
-dotnet build Lunokub.csproj -c Release
-dotnet publish Lunokub.csproj -c Release -r win-x64 --self-contained true
-```
-
-Чтобы собрать установщик, установи Inno Setup и выполни в папке проекта:
-
-```powershell
-.\installer\Build-Installer.ps1
-```
-
-Файл `Lunokub-Setup-<версия>-Windows-x64.exe` появится в папке `bin/Release/installer`. Установщик работает для текущего пользователя и хранит файлы приложения отдельно от игровых профилей.
 
 Lunokub — независимый проект, не связанный с Mojang или Microsoft.

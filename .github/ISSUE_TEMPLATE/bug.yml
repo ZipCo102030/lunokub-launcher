@@ -1,27 +1,27 @@
-name: Сообщить об ошибке
-description: Расскажи, где возникла ошибка и как её повторить.
+name: Сообщить об ошибке / Bug report
+description: Как повторить ошибку / How to reproduce a problem
 body:
   - type: input
     id: launcher-version
     attributes:
-      label: Версия Lunokub
-      placeholder: "Например, 0.1.1"
+      label: Версия Lunokub / Lunokub version
+      placeholder: "0.1.2"
     validations:
       required: true
   - type: input
     id: minecraft
     attributes:
-      label: Версия Minecraft, загрузчик и сборка
-      placeholder: "Например, Minecraft 1.21.1 · Fabric · без сборки"
+      label: Minecraft, загрузчик и сборка / Minecraft, loader and modpack
+      placeholder: "Minecraft 1.21.1 · Fabric"
   - type: textarea
     id: steps
     attributes:
-      label: Как повторить ошибку
-      description: Перечисли действия и опиши, что появилось на экране.
+      label: Как повторить ошибку / Steps to reproduce
+      description: Перечисли действия и результат. / List the steps and what happened.
     validations:
       required: true
   - type: textarea
     id: extra
     attributes:
-      label: Скриншот или фрагмент журнала
-      description: Если прикладываешь журнал, убери ключи, токены и личные данные.
+      label: Скриншот или журнал / Screenshot or log
+      description: Удали личные данные, ключи и токены. / Remove personal details, keys, and tokens.
