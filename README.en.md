@@ -4,7 +4,7 @@
   <p>A Minecraft Java Edition launcher for Windows</p>
   <p><a href="README.md">Русский</a> · <strong>English</strong></p>
   <p>
-    <a href="https://github.com/Zxc88882763551/lunokub-launcher/releases"><strong>Download for Windows</strong></a> ·
+    <a href="https://github.com/Zxc88882763551/lunokub-launcher/releases/latest"><strong>Download for Windows</strong></a> ·
     <a href="https://github.com/Zxc88882763551/lunokub-launcher/issues/new/choose">Report an issue</a> ·
     <a href="https://www.donationalerts.com/r/zipco_1">🌙 Support Lunokub</a>
   </p>
@@ -30,7 +30,7 @@ Set up vanilla Minecraft, add a few mods, or try a full modpack from one library
 
 ## Install on Windows
 
-1. Download the latest `Lunokub-Setup-…-Windows-x64.exe` from [Releases](../../releases).
+1. Download `Lunokub-Setup-…-Windows-x64.exe` from the [latest release](../../releases/latest).
 2. Open the installer, then launch Lunokub from the Start menu.
 3. Select **Add instance**, choose a Minecraft version, and install it. Select **Play** when the files are ready.
 
