@@ -46,12 +46,14 @@ public partial class MainWindow : Window
     private bool closeAfterGame;
     private readonly DispatcherTimer playtimeTimer = new() { Interval = TimeSpan.FromSeconds(15) };
     private bool profileFileWork;
+    private CancellationTokenSource? activeProfileUpdate;
     private bool refreshingCatalog;
     private GameProfile[] profiles = [];
     private string? libraryWarning;
     private bool canRememberSelection;
     private string? settingsWarning;
-    private GameProfile? javaHelpProfile;
+    private GameProfile? diagnosisProfile;
+    private LaunchRepair launchRepair;
     private PackFile? manualCurseFile;
 
     public MainWindow() : this(new SettingsStore())
@@ -82,6 +84,7 @@ public partial class MainWindow : Window
         LibraryPage.RepairRequested += RepairInstall;
         LibraryPage.PinRequested += TogglePin;
         LibraryPage.RestoreBackupRequested += RestoreBackup;
+        LibraryPage.RollbackRequested += Rollback;
         LibraryPage.UpdatePackRequested += UpdateInstalledPack;
         LibraryPage.FolderRequested += OpenProfileFolder;
         LibraryPage.EditRequested += EditProfile;
@@ -445,7 +448,7 @@ public partial class MainWindow : Window
 
     private void EditProfile(GameProfile profile) => EditProfile(profile, focusGroup: false);
 
-    private async void EditProfile(GameProfile profile, bool focusGroup, bool focusLaunch = false)
+    private async void EditProfile(GameProfile profile, bool focusGroup, LaunchRepair focus = LaunchRepair.None)
     {
         bool IsAvailable(GameProfile edited) => !IsBusy && IsProfileInstalled(edited);
         var editor = new ProfileEditorWindow(library, profile, settings, IsAvailable, !IsBusy)
@@ -454,8 +457,10 @@ public partial class MainWindow : Window
         };
         if (focusGroup)
             editor.FocusGroup();
-        if (focusLaunch)
+        if (focus is LaunchRepair.Java or LaunchRepair.Memory)
             editor.FocusLaunch();
+        if (focus == LaunchRepair.Mods)
+            editor.FocusMods();
         editor.ShowDialog();
         if (editor.SavedProfile is not GameProfile updated)
             return;
@@ -584,6 +589,15 @@ public partial class MainWindow : Window
         }, () => restored?.Id);
     }
 
+    private async void Rollback(GameProfile profile)
+    {
+        GameProfile? previous = null;
+        await RunProfileFileWork("Открываем предыдущую версию…", "Выбрана предыдущая версия. Обновлённая сборка доступна в библиотеке.", async token =>
+        {
+            previous = await library.RollbackAsync(profile, token);
+        }, () => previous?.Id);
+    }
+
     private async void UpdateInstalledPack(GameProfile profile)
     {
         if (IsBusy || profile.InstalledPack is not PackReference source)
@@ -603,7 +617,7 @@ public partial class MainWindow : Window
             return;
         if (releases.Length == 0)
         {
-            if (Status.Text == "Проверка обновлений завершена.")
+            if (Status.Text == LauncherLanguage.Text("Проверка обновлений завершена."))
                 SetLaunchStatus("Доступных обновлений сборки нет.");
             return;
         }
@@ -613,18 +627,41 @@ public partial class MainWindow : Window
 
         GameProfile? updated = null;
         var reference = source with { ReleaseId = release.Id, ReleaseName = release.Title };
-        var archiveProgress = new Progress<int>(value => ShowProfileProgress(profile, new("Скачиваем архив обновления", value, 100)));
-        var modProgress = new Progress<int>(value => ShowProfileProgress(profile, new("Скачиваем файлы обновления", value, 100)));
-        await RunProfileFileWork("Создаём резервную копию…", "Обновлённая сборка добавлена в библиотеку.", async token =>
+        var transfer = new PackInstallProgress();
+        transfer.Begin("Создаём резервную копию…");
+        catalog.TransferProgress = transfer;
+        var updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
+        updateTimer.Tick += (_, _) =>
         {
-            updated = source.Provider == PackProvider.Ftb
-                ? await library.UpdateFtbPackAsync(profile, reference, release,
-                    (game, cancellation) => catalog.DownloadFtbPackAsync(pack, release, game, modProgress, cancellation), token)
-                : await library.UpdatePackAsync(profile, reference,
-                (path, cancellation) => catalog.DownloadPackFileAsync(source.Provider, release, path, archiveProgress, cancellation),
-                (path, game, cancellation) => catalog.InstallCatalogArchiveAsync(source.Provider, path, game, key, modProgress, cancellation),
-                token);
-        }, () => updated?.Id);
+            if (activeProfileUpdate?.IsCancellationRequested == true)
+                return;
+            var state = transfer.Read();
+            string label = string.IsNullOrEmpty(state.Detail) ? state.Stage : $"{state.Stage} · {state.Detail}";
+            ShowProfileProgress(profile, new(label, (int)(state.Percent ?? 0), state.Percent is null ? 0 : 100));
+        };
+        try
+        {
+            updateTimer.Start();
+            await RunProfileFileWork("Создаём резервную копию…", "Обновлённая сборка добавлена в библиотеку.", async token =>
+            {
+                var progress = new Progress<int>();
+                updated = source.Provider == PackProvider.Ftb
+                    ? await library.UpdateFtbPackAsync(profile, reference, release,
+                        (game, cancellation) => catalog.DownloadFtbPackAsync(pack, release, game, progress, cancellation), token)
+                    : await library.UpdatePackAsync(profile, reference,
+                        (path, cancellation) =>
+                        {
+                            transfer.Begin("Скачиваем архив обновления", download: true, size: release.Size);
+                            return catalog.DownloadPackFileAsync(source.Provider, release, path, progress, cancellation);
+                        },
+                        (path, game, cancellation) => catalog.InstallCatalogArchiveAsync(source.Provider, path, game, key, progress, cancellation),
+                        token);
+            }, () => updated?.Id, cancellableUpdate: true);
+        }
+        finally
+        {
+            updateTimer.Stop();
+        }
         if (updated is not null && SupportsLaunch(updated) && !IsProfileInstalled(updated))
             await InstallProfileAsync(updated);
     }
@@ -645,7 +682,12 @@ public partial class MainWindow : Window
         if (!IsBusy)
             return;
         LibraryPage.ShowInstallProgress(profile.Id, update);
-        Status.Text = update.Total > 0 ? $"{update.Stage} · {update.Completed} из {update.Total}" : update.Stage;
+        InstallProgress.IsIndeterminate = update.Total == 0;
+        if (update.Total > 0)
+            InstallProgress.Maximum = update.Total;
+        InstallProgress.Value = update.Completed;
+        string stage = LauncherLanguage.Text(update.Stage);
+        Status.Text = update.Total > 0 ? $"{stage} · {update.Completed} / {update.Total}" : stage;
     }
 
     private async void DeleteProfile(GameProfile profile)
@@ -676,11 +718,13 @@ public partial class MainWindow : Window
     }
 
     private async Task RunProfileFileWork(string message, string success, Func<CancellationToken, Task> work,
-        Func<Guid?>? select = null)
+        Func<Guid?>? select = null, bool cancellableUpdate = false)
     {
         if (IsBusy)
             return;
 
+        using var update = cancellableUpdate ? CancellationTokenSource.CreateLinkedTokenSource(windowLifetime.Token) : null;
+        activeProfileUpdate = update;
         profileFileWork = true;
         UpdateLaunchPanel();
         SetLaunchStatus(message);
@@ -688,7 +732,7 @@ public partial class MainWindow : Window
         PackFile? manual = null;
         try
         {
-            CancellationToken token = windowLifetime.Token;
+            CancellationToken token = update?.Token ?? windowLifetime.Token;
             await Task.Run(() => work(token), token);
         }
         catch (OperationCanceledException)
@@ -709,6 +753,7 @@ public partial class MainWindow : Window
         finally
         {
             profileFileWork = false;
+            activeProfileUpdate = null;
         }
 
         if (!IsVisible)
@@ -788,9 +833,10 @@ public partial class MainWindow : Window
         LibraryPage.SetContinueProfile(profiles.Where(profile => profile.LastPlayed.HasValue)
             .OrderByDescending(profile => profile.LastPlayed).FirstOrDefault(IsProfileInstalled));
         RefreshButton.IsEnabled = !IsBusy && !refreshingCatalog;
-        CancelInstallButton.Visibility = installing || (launching && gameProcess is null) ? Visibility.Visible : Visibility.Collapsed;
-        CancelInstallButton.IsEnabled = (activeInstall ?? activeLaunch)?.IsCancellationRequested == false;
-        InstallProgress.Visibility = installing ? Visibility.Visible : Visibility.Collapsed;
+        CancelInstallButton.Visibility = installing || (launching && gameProcess is null) || activeProfileUpdate is not null
+            ? Visibility.Visible : Visibility.Collapsed;
+        CancelInstallButton.IsEnabled = (activeInstall ?? activeLaunch ?? activeProfileUpdate)?.IsCancellationRequested == false;
+        InstallProgress.Visibility = installing || activeProfileUpdate is not null ? Visibility.Visible : Visibility.Collapsed;
         UpdatePlaytime();
 
         if (!IsBusy)
@@ -907,54 +953,70 @@ public partial class MainWindow : Window
         string gameFolder = library.GameFolder(profile);
         LauncherSettings launchSettings = profile.Overrides?.Apply(settings) ?? settings;
         UpdateLaunchPanel();
-        SetLaunchStatus($"Подготавливаем Minecraft {profile.MinecraftVersion} для {player}…");
+        SetLaunchStatus(string.Format(LauncherLanguage.Text("Подготавливаем Minecraft {0} для {1}…"), profile.MinecraftVersion, player));
         WriteJournal($"Локальный запуск «{profile.Name}» под ником {player}.");
 
         string outcome = "Minecraft закрыт.";
         bool failed = false;
         bool needsJava = false;
-        string? diagnostic = null;
+        LaunchDiagnosis? diagnostic = null;
         int observedStartupStage = 0;
         int displayedStartupStage = 0;
         WindowState? stateBeforeGame = null;
         try
         {
-            using LocalGame game = await Task.Run(() => localGame.StartAsync(profile, gameFolder, player, launchSettings, line =>
+            SetLaunchStatus("Проверяем моды перед запуском…");
+            string[] warnings = await Task.Run(() => ModInspection.CheckForLaunch(new ProfileFiles(gameFolder), profile, request.Token), request.Token);
+            request.Token.ThrowIfCancellationRequested();
+            if (warnings.Length != 0 && MessageBox.Show(this,
+                    string.Join("\n", warnings.Take(8)) + (warnings.Length > 8 ? $"\n+{warnings.Length - 8}\n" : "") +
+                    $"\n\n{LauncherLanguage.Text("Продолжить запуск?")}", LauncherLanguage.Text("Проверка модов"),
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
             {
-                QueueGameLog(line);
-                if (line.StartsWith("Скачиваем Java ", StringComparison.Ordinal) ||
-                    line.StartsWith("Проверяем и распаковываем Java ", StringComparison.Ordinal))
-                    Dispatcher.BeginInvoke(() => { if (activeLaunch == request && gameProcess is null) SetLaunchStatus(line); });
-                int stage = DetectStartupStage(line);
-                if (stage > Volatile.Read(ref observedStartupStage))
-                {
-                    int previous;
-                    do { previous = Volatile.Read(ref observedStartupStage); }
-                    while (stage > previous && Interlocked.CompareExchange(ref observedStartupStage, stage, previous) != previous);
-                    if (stage > previous)
-                        Dispatcher.BeginInvoke(() => RenderStartupStage(stage));
-                }
-                if (diagnostic is null && DescribeCrash(line) is string explanation)
-                    Interlocked.CompareExchange(ref diagnostic, explanation, null);
-            }, request.Token, target));
-            gameProcess = game.Process;
-            runningProfileId = profile.Id;
-            sessionClock = Stopwatch.StartNew();
-            playtimeTimer.Start();
-            UpdatePlayHistory(profile, current => current with { LastPlayed = DateTimeOffset.UtcNow, LastSessionSeconds = 0 });
-            UpdateLaunchPanel();
-            RenderStartupStage(Math.Max(1, Volatile.Read(ref observedStartupStage)));
-            if (launchSettings.MinimizeOnLaunch && WindowState != WindowState.Minimized)
-            {
-                stateBeforeGame = WindowState;
-                WindowState = WindowState.Minimized;
+                failed = true;
+                diagnostic = new("Запуск остановлен после проверки модов.", LaunchRepair.Mods);
+                outcome = diagnostic.Message;
             }
+            else
+            {
+                using LocalGame game = await Task.Run(() => localGame.StartAsync(profile, gameFolder, player, launchSettings, line =>
+                {
+                    QueueGameLog(line);
+                    if (line.StartsWith("Скачиваем Java ", StringComparison.Ordinal) ||
+                        line.StartsWith("Проверяем и распаковываем Java ", StringComparison.Ordinal))
+                        Dispatcher.BeginInvoke(() => { if (activeLaunch == request && gameProcess is null) SetLaunchStatus(line); });
+                    int stage = DetectStartupStage(line);
+                    if (stage > Volatile.Read(ref observedStartupStage))
+                    {
+                        int previous;
+                        do { previous = Volatile.Read(ref observedStartupStage); }
+                        while (stage > previous && Interlocked.CompareExchange(ref observedStartupStage, stage, previous) != previous);
+                        if (stage > previous)
+                            Dispatcher.BeginInvoke(() => RenderStartupStage(stage));
+                    }
+                    if (diagnostic is null && DescribeCrash(line) is LaunchDiagnosis explanation)
+                        Interlocked.CompareExchange(ref diagnostic, explanation, null);
+                }, request.Token, target));
+                gameProcess = game.Process;
+                runningProfileId = profile.Id;
+                sessionClock = Stopwatch.StartNew();
+                playtimeTimer.Start();
+                UpdatePlayHistory(profile, current => current with { LastPlayed = DateTimeOffset.UtcNow, LastSessionSeconds = 0 });
+                UpdateLaunchPanel();
+                RenderStartupStage(Math.Max(1, Volatile.Read(ref observedStartupStage)));
+                if (launchSettings.MinimizeOnLaunch && WindowState != WindowState.Minimized)
+                {
+                    stateBeforeGame = WindowState;
+                    WindowState = WindowState.Minimized;
+                }
 
-            await game.Process.WaitForExitAsync();
-            int exitCode = game.Process.ExitCode;
-            failed = exitCode != 0;
-            if (failed)
-                outcome = diagnostic ?? $"Minecraft завершился с кодом {exitCode}. Подробности в журнале.";
+                await game.Process.WaitForExitAsync();
+                int exitCode = game.Process.ExitCode;
+                failed = exitCode != 0;
+                if (failed)
+                    outcome = diagnostic?.Message ?? string.Format(LauncherLanguage.Text(
+                        "Minecraft завершился с кодом {0}. Подробности в журнале."), exitCode);
+            }
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested)
         {
@@ -988,12 +1050,12 @@ public partial class MainWindow : Window
             return;
         }
         if (failed)
-            ShowFailure(profile, outcome, needsJava);
+            ShowFailure(profile, outcome, needsJava, diagnostic?.Repair ?? LaunchRepair.None);
         else
             SetLaunchStatus(outcome);
         if (launchSettings.RestoreAfterGame && stateBeforeGame is WindowState previous && WindowState == WindowState.Minimized)
             WindowState = previous;
-        if (failed && !needsJava && launchSettings.ShowJournalOnCrash && IsVisible)
+        if (failed && !needsJava && launchSettings.ShowJournalOnCrash && IsVisible && diagnostic?.Message != "Запуск остановлен после проверки модов.")
         {
             if (WindowState == WindowState.Minimized)
                 WindowState = WindowState.Normal;
@@ -1009,8 +1071,8 @@ public partial class MainWindow : Window
             {
                 2 => "Загружаем моды и библиотеки…",
                 3 => "Загружаем текстуры и звуки…",
-                4 => $"Игра готова · {player}",
-                _ => $"Запускаем Minecraft · {player}"
+                4 => $"{LauncherLanguage.Text("Игра готова")} · {player}",
+                _ => $"{LauncherLanguage.Text("Запускаем Minecraft")} · {player}"
             });
         }
     }
@@ -1072,16 +1134,7 @@ public partial class MainWindow : Window
         {
             if (activeInstall != request || request.IsCancellationRequested)
                 return;
-            InstallProgress.IsIndeterminate = update.Total == 0;
             ShowProfileProgress(profile, update);
-            if (update.Total == 0)
-            {
-                Status.Text = update.Stage;
-                return;
-            }
-            InstallProgress.Maximum = update.Total;
-            InstallProgress.Value = update.Completed;
-            Status.Text = $"{update.Stage}: {InstallProgress.Value:0} из {update.Total}.";
         });
 
         try
@@ -1119,7 +1172,8 @@ public partial class MainWindow : Window
         if (failure is not null)
         {
             WriteJournal(detail is null ? failure : $"{failure} {detail}");
-            string message = detail is null ? failure : $"{failure} {detail}";
+            string message = detail is null ? LauncherLanguage.Text(failure)
+                : $"{LauncherLanguage.Text(failure)} {LauncherLanguage.Text(detail)}";
             if (detail is not null)
                 ShowFailure(profile, message, needsJava);
             else
@@ -1138,6 +1192,8 @@ public partial class MainWindow : Window
     {
         if (activeInstall is not null)
             activeInstall.Cancel();
+        else if (activeProfileUpdate is not null)
+            activeProfileUpdate.Cancel();
         else if (gameProcess is null)
             activeLaunch?.Cancel();
         CancelInstallButton.IsEnabled = false;
@@ -1147,19 +1203,30 @@ public partial class MainWindow : Window
     private void SetLaunchStatus(string message, bool warning = false)
     {
         manualCurseFile = null;
+        diagnosisProfile = null;
+        launchRepair = LaunchRepair.None;
         DiagnosisButton.Visibility = Visibility.Collapsed;
+        DiagnosisJournalButton.Visibility = Visibility.Collapsed;
         Status.Text = LauncherLanguage.Text(message);
         StatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, warning ? "Warning" : "Mint");
         (UIElementAutomationPeer.FromElement(Status) ?? UIElementAutomationPeer.CreatePeerForElement(Status))
             ?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
     }
 
-    private void ShowFailure(GameProfile profile, string message, bool needsJava)
+    private void ShowFailure(GameProfile profile, string message, bool needsJava, LaunchRepair repair = LaunchRepair.None)
     {
         SetLaunchStatus(message, warning: true);
-        javaHelpProfile = needsJava ? profile : null;
-        DiagnosisButton.Content = needsJava ? "Настройки Java" : "Журнал";
+        diagnosisProfile = profile;
+        launchRepair = needsJava ? LaunchRepair.Java : repair;
+        DiagnosisButton.Content = LauncherLanguage.Text(launchRepair switch
+        {
+            LaunchRepair.Java => "Настройки Java",
+            LaunchRepair.Memory => "Настройки памяти",
+            LaunchRepair.Mods => "Проверить моды",
+            _ => "Журнал"
+        });
         DiagnosisButton.Visibility = Visibility.Visible;
+        DiagnosisJournalButton.Visibility = launchRepair == LaunchRepair.None ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private async void OpenDiagnosis(object sender, RoutedEventArgs e)
@@ -1181,29 +1248,39 @@ public partial class MainWindow : Window
                 DiagnosisButton.Visibility = Visibility.Visible;
             }
         }
-        else if (javaHelpProfile is GameProfile profile)
+        else if (diagnosisProfile is GameProfile profile && launchRepair != LaunchRepair.None)
         {
-            if (profile.Overrides?.Java is not null)
-                EditProfile(profile, focusGroup: false, focusLaunch: true);
-            else
+            if (launchRepair == LaunchRepair.Java && profile.Overrides?.Java is null)
                 ShowSettings(java: true);
+            else
+                EditProfile(profile, focusGroup: false, focus: launchRepair);
         }
         else
             ShowJournal();
     }
 
-    private static string? DescribeCrash(string line)
+    private void OpenGameJournal(object sender, RoutedEventArgs e) => ShowJournal();
+
+    private enum LaunchRepair { None, Java, Memory, Mods }
+
+    private sealed record LaunchDiagnosis(string Message, LaunchRepair Repair);
+
+    private static LaunchDiagnosis? DescribeCrash(string line)
     {
         if (line.Contains("OutOfMemoryError", StringComparison.OrdinalIgnoreCase) ||
-            line.Contains("Could not reserve enough space", StringComparison.OrdinalIgnoreCase))
-            return "Minecraft не удалось выделить память. Проверьте лимит памяти в настройках запуска.";
+            line.Contains("Could not reserve enough space", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("paging file is too small", StringComparison.OrdinalIgnoreCase))
+            return new("Minecraft не удалось выделить память. Проверьте лимит памяти в настройках запуска.", LaunchRepair.Memory);
+        if (line.Contains("UnsupportedClassVersionError", StringComparison.OrdinalIgnoreCase) ||
+            line.Contains("Unrecognized VM option", StringComparison.OrdinalIgnoreCase))
+            return new("Java не подходит для запуска Minecraft. Проверьте версию Java и загрузчик сборки.", LaunchRepair.Java);
         if (line.Contains("ModResolutionException", StringComparison.OrdinalIgnoreCase) ||
             line.Contains("Incompatible mods found", StringComparison.OrdinalIgnoreCase) ||
             line.Contains("Missing or unsupported mandatory dependencies", StringComparison.OrdinalIgnoreCase))
-            return "Обнаружена несовместимость модов или отсутствует зависимость. Названия указаны в журнале.";
+            return new("Обнаружена несовместимость модов или отсутствует зависимость. Названия указаны в журнале.", LaunchRepair.Mods);
         if (line.Contains("GLFW error", StringComparison.OrdinalIgnoreCase) ||
             line.Contains("Failed to create window", StringComparison.OrdinalIgnoreCase))
-            return "Minecraft не смог открыть игровое окно. Подробности графической ошибки указаны в журнале.";
+            return new("Minecraft не смог открыть игровое окно. Подробности графической ошибки указаны в журнале.", LaunchRepair.None);
         return null;
     }
 

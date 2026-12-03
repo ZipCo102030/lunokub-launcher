@@ -46,8 +46,12 @@ public partial class CurseManualBatchWindow : Window
     private void AddRequest(CurseManualFileException request)
     {
         var line = new DockPanel { Margin = new Thickness(0, 0, 8, 8) };
-        var pick = new Button { Content = "Указать файл…" };
-        var browse = new Button { Content = "Скачать ↗", IsEnabled = request.Page is not null, Margin = new Thickness(0, 0, 8, 0) };
+        var pick = new Button { Content = LauncherLanguage.Text("Указать файл…") };
+        var browse = new Button
+        {
+            Content = LauncherLanguage.Text("Скачать ↗"), IsEnabled = request.Page is not null,
+            ToolTip = request.Page?.AbsoluteUri, Margin = new Thickness(0, 0, 8, 0)
+        };
         foreach (var button in new[] { pick, browse })
         {
             button.Style = (Style)FindResource("Button");
@@ -56,7 +60,7 @@ public partial class CurseManualBatchWindow : Window
         }
         var text = new StackPanel();
         text.Children.Add(new TextBlock { Text = request.File.Title, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = request.File.Title });
-        var status = new TextBlock { Text = "Ждём файл", FontSize = 12 };
+        var status = new TextBlock { Text = LauncherLanguage.Text("Ждём файл"), FontSize = 12 };
         status.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
         text.Children.Add(status);
         line.Children.Add(text);
@@ -159,7 +163,7 @@ public partial class CurseManualBatchWindow : Window
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             if (IsVisible)
-                StatusText.Text = "Папка недоступна. Выберите папку загрузок браузера.";
+                StatusText.Text = LauncherLanguage.Text("Папка недоступна. Выберите папку загрузок браузера.");
         }
         finally { checking = false; }
     }
@@ -193,7 +197,7 @@ public partial class CurseManualBatchWindow : Window
 
     private void ChooseFolder(object sender, RoutedEventArgs e)
     {
-        var picker = new OpenFolderDialog { Title = "Папка загрузок браузера", InitialDirectory = downloads };
+        var picker = new OpenFolderDialog { Title = LauncherLanguage.Text("Папка загрузок браузера"), InitialDirectory = downloads };
         if (picker.ShowDialog(this) == true && IsVisible)
         {
             downloads = picker.FolderName;
@@ -211,7 +215,7 @@ public partial class CurseManualBatchWindow : Window
         }
         catch (Exception error) when (error is Win32Exception or InvalidOperationException)
         {
-            StatusText.Text = "Не удалось открыть браузер. Можно указать уже скачанный файл.";
+            StatusText.Text = LauncherLanguage.Text("Не удалось открыть браузер. Можно указать уже скачанный файл.");
         }
     }
 
@@ -219,15 +223,15 @@ public partial class CurseManualBatchWindow : Window
     {
         row.Ready = true;
         row.Browse.IsEnabled = row.Pick.IsEnabled = false;
-        row.Status.Text = "Файл проверен";
+        row.Status.Text = LauncherLanguage.Text("Файл проверен");
         row.Status.SetResourceReference(TextBlock.ForegroundProperty, "Mint");
     }
 
     private void UpdateStatus()
     {
         int ready = entries.Count(row => row.Ready);
-        string transfer = allRequestsReceived ? "" : " · остальные файлы скачиваются";
-        StatusText.Text = $"Проверено {ready} из {entries.Count}{transfer} · {downloads}";
+        string transfer = allRequestsReceived ? "" : $" · {LauncherLanguage.Text("остальные файлы скачиваются")}";
+        StatusText.Text = string.Format(LauncherLanguage.Text("Проверено {0} из {1}"), ready, entries.Count) + $"{transfer} · {downloads}";
         if (allRequestsReceived && ready == entries.Count && IsVisible)
         {
             completed = true;

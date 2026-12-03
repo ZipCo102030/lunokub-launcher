@@ -21,6 +21,7 @@ public partial class ProfileEditorWindow : Window
 {
     private readonly ProfileLibrary library;
     private readonly ProfileFiles files;
+    private readonly WorldBackups worldBackups;
     private readonly LauncherSettings defaults;
     private readonly FrameworkElement[] pages;
     private readonly Func<GameProfile, bool> canLaunch;
@@ -46,6 +47,7 @@ public partial class ProfileEditorWindow : Window
         this.canLaunch = canLaunch;
         this.canModifyFiles = canModifyFiles;
         files = new ProfileFiles(library.GameFolder(profile));
+        worldBackups = new WorldBackups(library.GameFolder(profile));
         servers = new ObservableCollection<ServerBookmark>((profile.Servers ?? []).Where(server => server is not null));
         InitializeComponent();
         pages = [VersionPage, LaunchPage, ContentPage, WorldPage, ScreensPage, NotesPage, LogsPage];
@@ -64,6 +66,12 @@ public partial class ProfileEditorWindow : Window
     {
         LaunchTab.IsChecked = true;
         Navigate(LaunchTab, new RoutedEventArgs());
+    }
+
+    internal void FocusMods()
+    {
+        ModsTab.IsChecked = true;
+        Navigate(ModsTab, new RoutedEventArgs());
     }
 
     private void LoadForm(MinecraftVersionEntry[]? refreshedVersions)
@@ -417,6 +425,15 @@ public partial class ProfileEditorWindow : Window
         var item = ContentList.SelectedItem as ProfileFileEntry;
         ToggleFileButton.IsEnabled = item is not null && canModifyFiles && !importing;
         ToggleFileButton.Content = LauncherLanguage.Text(item?.Disabled == true ? "Включить" : "Отключить");
+        if (CheckModsButton is null)
+            return;
+        bool mods = ContentKind == ProfileFileKind.Mods;
+        CheckModsButton.Visibility = UpdateModButton.Visibility = RestoreModButton.Visibility = mods ? Visibility.Visible : Visibility.Collapsed;
+        ModHistoryButton.Visibility = mods && profile.BackupOwnerId is not null ? Visibility.Visible : Visibility.Collapsed;
+        CheckModsButton.IsEnabled = !importing;
+        UpdateModButton.IsEnabled = item is not null && canModifyFiles && !importing && profile.Loader != ModLoader.Vanilla;
+        RestoreModButton.IsEnabled = mods && item is not null && canModifyFiles && !importing && files.HasModBackup(item);
+        ShowSelectedMod(mods ? item : null);
     }
 
     private async void ImportFiles(object sender, RoutedEventArgs e)
@@ -471,6 +488,8 @@ public partial class ProfileEditorWindow : Window
     private void RefreshWorlds()
     {
         WorldList.ItemsSource = ReadList(ProfileFileKind.Worlds);
+        try { WorldBackupPicker.ItemsSource = worldBackups.List(); }
+        catch (Exception error) when (IsFileError(error)) { SetFeedback(error.Message, true); WorldBackupPicker.ItemsSource = null; }
         UpdateWorldActions();
     }
 
@@ -483,6 +502,8 @@ public partial class ProfileEditorWindow : Window
             return;
         bool launchable = canLaunch(profile);
         PlayWorldButton.IsEnabled = launchable && WorldList.SelectedItem is ProfileFileEntry;
+        SaveWorldButton.IsEnabled = canModifyFiles && !importing && WorldList.SelectedItem is ProfileFileEntry;
+        RestoreWorldButton.IsEnabled = canModifyFiles && !importing && WorldBackupPicker.SelectedItem is WorldBackup;
         ConnectButton.IsEnabled = launchable && ServerList.SelectedItem is ServerBookmark;
         RemoveServerButton.IsEnabled = ServerList.SelectedItem is ServerBookmark;
     }
@@ -702,7 +723,7 @@ public partial class ProfileEditorWindow : Window
     private void SetFeedback(string message, bool error)
     {
         Feedback.SetResourceReference(TextBlock.ForegroundProperty, error ? "Warning" : "Mint");
-        Feedback.Text = message;
+        Feedback.Text = LauncherLanguage.Text(message);
     }
 
     protected override void OnClosing(CancelEventArgs e)

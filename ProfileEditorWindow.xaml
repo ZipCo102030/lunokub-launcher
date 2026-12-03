@@ -113,7 +113,7 @@
                 <StackPanel>
                     <RadioButton Style="{StaticResource SidebarLink}" Content="{loc:Loc &quot;Версия&quot;}" GroupName="Editor" Tag="0" IsChecked="True" Click="Navigate"/>
                     <RadioButton x:Name="LaunchTab" Style="{StaticResource SidebarLink}" Content="{loc:Loc &quot;Запуск&quot;}" GroupName="Editor" Tag="1" Click="Navigate"/>
-                    <RadioButton Style="{StaticResource SidebarLink}" Content="{loc:Loc &quot;Моды&quot;}" GroupName="Editor" Tag="2" Click="Navigate"/>
+                    <RadioButton x:Name="ModsTab" Style="{StaticResource SidebarLink}" Content="{loc:Loc &quot;Моды&quot;}" GroupName="Editor" Tag="2" Click="Navigate"/>
                     <RadioButton Style="{StaticResource SidebarLink}" Content="{loc:Loc &quot;Ресурспаки&quot;}" GroupName="Editor" Tag="7" Click="Navigate"/>
                     <RadioButton Style="{StaticResource SidebarLink}" Content="{loc:Loc &quot;Шейдеры&quot;}" GroupName="Editor" Tag="8" Click="Navigate"/>
                     <RadioButton Style="{StaticResource SidebarLink}" Content="{loc:Loc &quot;Миры и серверы&quot;}" GroupName="Editor" Tag="3" Click="Navigate"/>
@@ -220,10 +220,17 @@
                     <Button x:Name="SetupIrisButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;Настроить Iris&quot;}" Margin="0,0,8,5"
                             Visibility="Collapsed" Click="SetupIris"/>
                     <Button x:Name="ToggleFileButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;Переключить&quot;}" Margin="0,0,8,5" Click="ToggleFile"/>
+                    <Button x:Name="CheckModsButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;Проверка модов&quot;}" Margin="0,0,8,5" Click="CheckMods"/>
+                    <Button x:Name="UpdateModButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;Обновить мод…&quot;}" Margin="0,0,8,5" Click="UpdateMod"/>
+                    <Button x:Name="RestoreModButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;Вернуть версию мода&quot;}" Margin="0,0,8,5" Click="RestoreMod"/>
+                    <Button x:Name="ModHistoryButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;История изменений&quot;}" Margin="0,0,8,5" Click="ShowModHistory"/>
                     <Button Style="{StaticResource Button}" Content="{loc:Loc &quot;Открыть папку&quot;}" Margin="0,0,8,5" Click="OpenContentFolder"/>
                     <Button Style="{StaticResource Button}" Content="{loc:Loc &quot;Обновить&quot;}" Margin="0,0,0,5" Click="RefreshFiles"/>
                 </WrapPanel>
-                <TextBlock x:Name="ContentHint" DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,8,0,0"/>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <TextBlock x:Name="SelectedModInfo" Style="{StaticResource Hint}" TextWrapping="Wrap" Visibility="Collapsed"/>
+                    <TextBlock x:Name="ContentHint" Style="{StaticResource Hint}"/>
+                </StackPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                     <TextBlock DockPanel.Dock="Left" Text="{loc:Loc &quot;Поиск по файлам&quot;}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBox x:Name="ContentSearch" MinHeight="30" TextChanged="ContentSearchChanged" AutomationProperties.Name="{loc:Loc &quot;Поиск по файлам профиля&quot;}"/>
@@ -235,10 +242,18 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{loc:Loc &quot;Миры профиля&quot;}" Style="{StaticResource Heading}"/>
-                    <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                        <Button x:Name="PlayWorldButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;Открыть мир&quot;}" Click="PlayWorld" Margin="0,0,8,4"/>
-                        <Button Style="{StaticResource Button}" Content="{loc:Loc &quot;Папка миров&quot;}" Click="OpenWorldFolder" Margin="0,0,0,4"/>
-                    </WrapPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <WrapPanel>
+                            <Button x:Name="PlayWorldButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;Открыть мир&quot;}" Click="PlayWorld" Margin="0,0,8,4"/>
+                            <Button Style="{StaticResource Button}" Content="{loc:Loc &quot;Папка миров&quot;}" Click="OpenWorldFolder" Margin="0,0,8,4"/>
+                            <Button x:Name="SaveWorldButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;Сохранить копию мира&quot;}" Click="SaveWorldBackup" Margin="0,0,0,4"/>
+                        </WrapPanel>
+                        <DockPanel Margin="0,4,0,0">
+                            <Button x:Name="RestoreWorldButton" DockPanel.Dock="Right" Style="{StaticResource Button}" Content="{loc:Loc &quot;Восстановить мир&quot;}" Click="RestoreWorldBackup" Margin="8,0,0,0"/>
+                            <ComboBox x:Name="WorldBackupPicker" Style="{StaticResource ProfilePicker}" DisplayMemberPath="Label" SelectionChanged="WorldSelection"
+                                      AutomationProperties.Name="{loc:Loc &quot;Копии миров&quot;}"/>
+                        </DockPanel>
+                    </StackPanel>
                     <ListBox x:Name="WorldList" ItemTemplate="{StaticResource FileRow}" SelectionChanged="WorldSelection" AutomationProperties.Name="{loc:Loc &quot;Миры&quot;}"/>
                 </DockPanel>
                 <DockPanel Grid.Column="2">

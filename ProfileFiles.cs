@@ -80,6 +80,9 @@ internal sealed class ProfileFiles(string gameFolder)
             await using (var input = File.OpenRead(source))
             await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, useAsync: true))
                 await input.CopyToAsync(output, token);
+            if (kind == ProfileFileKind.Mods)
+                await ModInventory.MarkAsync(gameFolder, temporary, new(true, 0, null), token);
+            token.ThrowIfCancellationRequested();
             File.Move(temporary, destination);
         }
         finally
@@ -129,8 +132,10 @@ internal sealed class ProfileFiles(string gameFolder)
             }
             token.ThrowIfCancellationRequested();
             transfer?.SetStage("Добавляем файлы в профиль…");
-            foreach (var (_, work, target) in candidates)
+            foreach (var (mod, work, target) in candidates)
             {
+                if (kind == ProfileFileKind.Mods)
+                    await ModInventory.MarkAsync(gameFolder, work, new(true, mod.File.CurseProjectId, mod.File.Id), token);
                 File.Move(work, target);
                 added.Add(target);
             }
@@ -159,6 +164,61 @@ internal sealed class ProfileFiles(string gameFolder)
         string destination = item.Disabled ? item.Path[..^".disabled".Length] : item.Path + ".disabled";
         File.Move(item.Path, destination);
     }
+
+    internal bool HasModBackup(ProfileFileEntry item) => File.Exists(ModBackupPath(item));
+
+    internal async Task ReplaceModAsync(ProfileFileEntry item, ModUpdate update, GameCatalog catalog, string? key, CancellationToken token)
+    {
+        using var access = ProfileBackup.LockGame(gameFolder);
+        ValidateMod(item);
+        if (await ModInventory.HashAsync(item.Path, token) != update.OriginalHash)
+            throw new InvalidDataException("Мод изменился после проверки. Проверьте обновления снова.");
+        string backup = ModBackupPath(item);
+        Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
+        string temporary = item.Path + $".{Guid.NewGuid():N}.tmp";
+        try
+        {
+            await catalog.DownloadContentFileAsync(update.File, temporary, key, token);
+            bool locallyAdded = ModInventory.ReadOrigin(gameFolder, update.OriginalHash)?.Local == true;
+            await ModInventory.MarkAsync(gameFolder, temporary,
+                new(locallyAdded, update.File.File.CurseProjectId, update.File.File.Id), token);
+            if (await ModInventory.HashAsync(item.Path, token) != update.OriginalHash)
+                throw new InvalidDataException("Мод изменился после проверки. Проверьте обновления снова.");
+            token.ThrowIfCancellationRequested();
+            File.Replace(temporary, item.Path, backup);
+        }
+        finally { File.Delete(temporary); }
+    }
+
+    internal async Task RestoreModAsync(ProfileFileEntry item, CancellationToken token)
+    {
+        using var access = ProfileBackup.LockGame(gameFolder);
+        ValidateMod(item);
+        string backup = ModBackupPath(item);
+        if ((File.GetAttributes(backup) & FileAttributes.ReparsePoint) != 0)
+            throw new IOException("Копия мода недоступна.");
+        string temporary = item.Path + $".{Guid.NewGuid():N}.tmp";
+        try
+        {
+            await using (var input = new FileStream(backup, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true))
+            await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true))
+                await input.CopyToAsync(output, token);
+            token.ThrowIfCancellationRequested();
+            File.Replace(temporary, item.Path, null);
+            File.Delete(backup);
+        }
+        finally { File.Delete(temporary); }
+    }
+
+    private void ValidateMod(ProfileFileEntry item)
+    {
+        if (!string.Equals(Path.GetDirectoryName(item.Path), Folder(ProfileFileKind.Mods), StringComparison.OrdinalIgnoreCase) ||
+            !Matches(ProfileFileKind.Mods, item.Path) || (File.GetAttributes(item.Path) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException("Файл не принадлежит выбранному разделу.");
+    }
+
+    private string ModBackupPath(ProfileFileEntry item) => Path.Combine(gameFolder, ".lunokub", "mod-backups",
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(item.Name.ToUpperInvariant()))) + ".jar");
 
     public static async Task<string> ReadLogAsync(string path)
     {

@@ -100,6 +100,7 @@ internal static class PackArchive
     internal static async Task DownloadWithCacheAsync(HttpClient http, PackProvider provider, PackFile file, string destination,
         string? cache, IProgress<int> progress, CancellationToken token, PackInstallProgress? transfer = null)
     {
+        using var tracked = transfer?.TrackFile(file.Title);
         if (cache is null)
         {
             await DownloadFreshAsync();

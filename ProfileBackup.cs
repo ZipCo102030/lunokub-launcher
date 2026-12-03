@@ -35,7 +35,13 @@ internal static class ProfileBackup
         throw new IOException("Сборка находится в корзине Lunokub.");
     }
 
-    public static async Task ExportAsync(string source, string destination, CancellationToken token)
+    public static Task ExportAsync(string source, string destination, CancellationToken token) =>
+        ExportArchiveAsync(source, destination, "", token);
+
+    internal static Task ExportWorldAsync(string source, string destination, CancellationToken token) =>
+        ExportArchiveAsync(source, destination, "world/", token);
+
+    private static async Task ExportArchiveAsync(string source, string destination, string prefix, CancellationToken token)
     {
         if (IsInside(source, destination))
             throw new IOException("Сохраните ZIP за пределами папки этой сборки.");
@@ -49,7 +55,7 @@ internal static class ProfileBackup
                 foreach (var (path, relative) in Entries(source, includeProfile: true))
                 {
                     token.ThrowIfCancellationRequested();
-                    var item = archive.CreateEntry(relative.Replace('\\', '/'), CompressionLevel.Fastest);
+                    var item = archive.CreateEntry(prefix + relative.Replace('\\', '/'), CompressionLevel.Fastest);
                     await using Stream entry = item.Open();
                     await CopyAsync(path, entry, token);
                 }

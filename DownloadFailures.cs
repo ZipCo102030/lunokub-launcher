@@ -61,15 +61,15 @@ internal static class DownloadFailures
     internal static string Describe(Exception error) => error switch
     {
         PackFileDownloadException => error.Message,
-        HttpRequestException { StatusCode: HttpStatusCode.NotFound } => "Файл недоступен на сервере (HTTP 404). Попробуйте другую версию сборки.",
+        HttpRequestException { StatusCode: HttpStatusCode.NotFound } => LauncherLanguage.Text("Файл недоступен на сервере (HTTP 404). Попробуйте другую версию сборки."),
         HttpRequestException { StatusCode: HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized } blocked =>
-            $"Сервер отклонил запрос (HTTP {(int)blocked.StatusCode!.Value}).",
-        HttpRequestException { StatusCode: HttpStatusCode.TooManyRequests } => "Сервер ограничил число запросов (HTTP 429). Повторите немного позже.",
-        HttpRequestException { StatusCode: HttpStatusCode code } => $"Сервер вернул ошибку HTTP {(int)code}.",
-        HttpRequestException { HttpRequestError: HttpRequestError.NameResolutionError } => "Не удалось найти сервер загрузки.",
-        HttpRequestException { HttpRequestError: HttpRequestError.SecureConnectionError } => "Не удалось установить защищённое соединение с сервером.",
-        HttpRequestException => "Не удалось связаться с сервером загрузки.",
-        OperationCanceledException => "Истекло время ожидания ответа от сервера.",
+            string.Format(LauncherLanguage.Text("Сервер отклонил запрос (HTTP {0})."), (int)blocked.StatusCode!.Value),
+        HttpRequestException { StatusCode: HttpStatusCode.TooManyRequests } => LauncherLanguage.Text("Сервер ограничил число запросов (HTTP 429). Повторите немного позже."),
+        HttpRequestException { StatusCode: HttpStatusCode code } => string.Format(LauncherLanguage.Text("Сервер вернул ошибку HTTP {0}."), (int)code),
+        HttpRequestException { HttpRequestError: HttpRequestError.NameResolutionError } => LauncherLanguage.Text("Не удалось найти сервер загрузки."),
+        HttpRequestException { HttpRequestError: HttpRequestError.SecureConnectionError } => LauncherLanguage.Text("Не удалось установить защищённое соединение с сервером."),
+        HttpRequestException => LauncherLanguage.Text("Не удалось связаться с сервером загрузки."),
+        OperationCanceledException => LauncherLanguage.Text("Истекло время ожидания ответа от сервера."),
         _ => error.Message
     };
 }

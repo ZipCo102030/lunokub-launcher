@@ -84,6 +84,7 @@ public partial class LibraryView : UserControl
     internal event Action<GameProfile>? RepairRequested;
     internal event Action<GameProfile>? PinRequested;
     internal event Action<GameProfile>? RestoreBackupRequested;
+    internal event Action<GameProfile>? RollbackRequested;
     internal event Action<GameProfile>? UpdatePackRequested;
     internal event Action<GameProfile>? FolderRequested;
     internal event Action<GameProfile>? EditRequested;
@@ -200,7 +201,7 @@ public partial class LibraryView : UserControl
     {
         runningProfile = runningId;
         ContinueAction.IsEnabled = !busy;
-        PinAction.IsEnabled = RestoreBackupAction.IsEnabled = UpdatePackAction.IsEnabled = !busy;
+        PinAction.IsEnabled = RestoreBackupAction.IsEnabled = UpdatePackAction.IsEnabled = RollbackAction.IsEnabled = !busy;
         PrimaryAction.IsEnabled = InstallAction.IsEnabled = RepairAction.IsEnabled =
             ExportAction.IsEnabled = CopyAction.IsEnabled = DeleteAction.IsEnabled = !busy;
         StopAction.IsEnabled = runningId is not null && SelectedProfile?.Id == runningId;
@@ -258,6 +259,9 @@ public partial class LibraryView : UserControl
         RepairAction.Visibility = tile?.Status == LibraryStatus.Installed ? Visibility.Visible : Visibility.Collapsed;
         UpdatePackAction.Visibility = tile?.Profile.InstalledPack is { ProjectId.Length: > 0 } ? Visibility.Visible : Visibility.Collapsed;
         RestoreBackupAction.Visibility = tile?.Profile.HasBackup == true ? Visibility.Visible : Visibility.Collapsed;
+        RollbackAction.Visibility = tile?.Profile.BackupOwnerId is Guid previous &&
+            (tile.Profile.HasBackup || allTiles.Any(item => item.Profile.Id == previous))
+            ? Visibility.Visible : Visibility.Collapsed;
         StopAction.IsEnabled = runningProfile is not null && tile?.Profile.Id == runningProfile;
         SetMessage(DetailStatus, null);
     }
@@ -295,6 +299,7 @@ public partial class LibraryView : UserControl
     private void EditGroup(object sender, RoutedEventArgs e) => InvokeSelected(GroupRequested);
     private void Pin(object sender, RoutedEventArgs e) => InvokeSelected(PinRequested);
     private void RestoreBackup(object sender, RoutedEventArgs e) => InvokeSelected(RestoreBackupRequested);
+    private void Rollback(object sender, RoutedEventArgs e) => InvokeSelected(RollbackRequested);
     private void UpdatePack(object sender, RoutedEventArgs e) => InvokeSelected(UpdatePackRequested);
     private void Export(object sender, RoutedEventArgs e) => InvokeSelected(ExportRequested);
     private void Copy(object sender, RoutedEventArgs e) => InvokeSelected(CopyRequested);

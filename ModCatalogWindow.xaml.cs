@@ -118,7 +118,7 @@ public partial class ModCatalogWindow : Window
         active = request;
         InstallButton.IsEnabled = false;
         MoreButton.IsEnabled = false;
-        Feedback.Text = "Ищем совместимые файлы…";
+        Feedback.Text = LauncherLanguage.Text("Ищем совместимые файлы…");
         try
         {
             PackSort sort = (SortPicker.SelectedItem as SortOption)?.Value ?? PackSort.Relevance;
@@ -129,13 +129,13 @@ public partial class ModCatalogWindow : Window
                     if (shownProjects.Add(project.Id))
                         projects.Add(project);
                 nextOffset = matches.NextOffset;
-                Feedback.Text = projects.Count == 0 ? "Совместимые файлы не найдены." : "Выберите проект и версию файла.";
+                Feedback.Text = LauncherLanguage.Text(projects.Count == 0 ? "Совместимые файлы не найдены." : "Выберите проект и версию файла.");
             }
         }
         catch (OperationCanceledException)
         {
             if (active == request)
-                Feedback.Text = "Поиск отменён или не ответил вовремя.";
+                Feedback.Text = LauncherLanguage.Text("Поиск отменён или не ответил вовремя.");
         }
         catch (Exception error) when (IsOperationError(error))
         {
@@ -184,17 +184,18 @@ public partial class ModCatalogWindow : Window
             TransferBar.IsIndeterminate = false;
             TransferBar.Value = 100;
             TransferDetail.Text = "";
-            Feedback.Text = added == 0 ? "Выбранные файлы уже установлены." : $"Установлено · {mod.Title} · файлов добавлено: {added}";
+            Feedback.Text = added == 0 ? LauncherLanguage.Text("Выбранные файлы уже установлены.")
+                : string.Format(LauncherLanguage.Text("Установлено · {0} · файлов добавлено: {1}"), mod.Title, added);
             FilesInstalled?.Invoke();
         }
         catch (OperationCanceledException)
         {
-            Feedback.Text = "Установка отменена. Скачанные файлы сохранены.";
+            Feedback.Text = LauncherLanguage.Text("Установка отменена. Скачанные файлы сохранены.");
             TransferPanel.Visibility = Visibility.Collapsed;
         }
         catch (Exception error) when (IsOperationError(error))
         {
-            Feedback.Text = error.Message;
+            Feedback.Text = LauncherLanguage.Text(error.Message);
             TransferPanel.Visibility = Visibility.Collapsed;
         }
         finally

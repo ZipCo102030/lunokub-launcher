@@ -339,3 +339,182 @@ Lunokub сохранит резервную копию и добавит нов�
 ч|h|h|h|h|Std.|小时|時間|시간|sa
 мин|min|min|min|min|Min.|分|分|분|dk
 с|s|s|s|s|Sek.|秒|秒|초|sn
+Очередь|Queue
+В очереди|Queued
+В работе|In progress
+Загрузки|Downloads
+Ожидает продолжения|Waiting to resume
+Не удалось прочитать очередь сборок.|Couldn’t load the download queue.
+Не удалось сохранить очередь сборок.|Couldn’t save the download queue.
+Подготовка Minecraft прервана. Можно продолжить.|Minecraft setup was interrupted. You can resume it.
+Файлы сборки готовы. Продолжите очередь, когда лаунчер освободится.|Modpack files are ready. Resume the queue when the launcher is free.
+Пауза · скачанные файлы сохранены|Paused · downloaded files kept
+Готовим установку…|Preparing installation…
+Скачиваем архив сборки…|Downloading the modpack archive…
+Читаем список модов и файлов…|Reading the mod and file list…
+Скачиваем моды и файлы сборки…|Downloading mods and modpack files…
+Ожидаем файлы CurseForge · {0}|Waiting for CurseForge files · {0}
+Устанавливаем настройки сборки…|Installing modpack settings…
+Читаем список файлов FTB…|Reading the FTB file list…
+Скачиваем моды и файлы FTB…|Downloading FTB mods and files…
+Сохраняем профиль…|Saving the instance…
+Скачиваем архив FTB Legacy…|Downloading the FTB Legacy archive…
+Распаковываем сборку FTB Legacy…|Extracting the FTB Legacy modpack…
+Подготавливаем Minecraft и загрузчик…|Preparing Minecraft and the mod loader…
+Проверяем файлы…|Verifying files…
+Скорость рассчитывается|Calculating speed
+Осталось|Remaining
+ГБ|GiB
+МБ|MiB
+КБ|KiB
+Б|B
+больше суток|more than a day
+Вернуться к предыдущей версии|Switch to previous version
+Для этой сборки нет предыдущей версии.|This instance has no previous version.
+Открываем предыдущую версию…|Opening previous version…
+Выбрана предыдущая версия. Обновлённая сборка доступна в библиотеке.|Previous version selected. The updated instance is still in the library.
+Восстанавливаем резервную копию…|Restoring the backup…
+Восстановленная сборка добавлена в библиотеку.|Restored instance added to the library.
+Проверяем версии сборки…|Checking for modpack versions…
+Проверка обновлений завершена.|Finished checking for modpack updates.
+Доступных обновлений сборки нет.|No modpack updates are available.
+Создаём резервную копию…|Creating a backup…
+Обновлённая сборка добавлена в библиотеку.|Updated modpack added to the library.
+Скачиваем архив обновления|Downloading the update archive
+Скачиваем файлы обновления|Downloading the update files
+Minecraft завершился с кодом {0}. Подробности в журнале.|Minecraft exited with code {0}. See the log for details.
+Minecraft закрыт.|Minecraft closed.
+Подготовка запуска отменена.|Launch preparation canceled.
+Настройки памяти|Memory settings
+Проверить моды|Review mods
+Minecraft не удалось выделить память. Проверьте лимит памяти в настройках запуска.|Minecraft couldn’t allocate memory. Check the memory limit in launch settings.
+Java не подходит для запуска Minecraft. Проверьте версию Java и загрузчик сборки.|Java couldn’t run Minecraft. Check the Java version and the instance’s mod loader.
+Обнаружена несовместимость модов или отсутствует зависимость. Названия указаны в журнале.|A mod is incompatible or a dependency is missing. See the log for the affected mods.
+Minecraft не смог открыть игровое окно. Подробности графической ошибки указаны в журнале.|Minecraft couldn’t open its window. See the log for graphics error details.
+Ждём файл|Waiting for file
+Скачать ↗|Download ↗
+Файл проверен|File verified
+Проверено {0} из {1}|Verified {0} of {1}
+остальные файлы скачиваются|Other files are downloading
+Папка загрузок браузера|Browser downloads folder
+Папка недоступна. Выберите папку загрузок браузера.|This folder is unavailable. Select your browser’s downloads folder.
+Не удалось открыть браузер. Можно указать уже скачанный файл.|Couldn’t open the browser. You can select a file you already downloaded.
+Файл недоступен на сервере (HTTP 404). Попробуйте другую версию сборки.|The file is unavailable (HTTP 404). Try a different modpack version.
+Сервер ограничил число запросов (HTTP 429). Повторите немного позже.|The server is rate-limiting requests (HTTP 429). Try again shortly.
+Не удалось найти сервер загрузки.|Couldn’t find the download server.
+Не удалось установить защищённое соединение с сервером.|Couldn’t establish a secure connection to the server.
+Не удалось связаться с сервером загрузки.|Couldn’t reach the download server.
+Истекло время ожидания ответа от сервера.|The download server timed out.
+Сервер отклонил запрос (HTTP {0}).|The server rejected the request (HTTP {0}).
+Сервер вернул ошибку HTTP {0}.|The server responded with HTTP error {0}.
+Не удалось запустить Java.|Couldn’t start Java.
+Windows не смогла запустить Java. Проверьте путь в настройках.|Windows couldn’t start Java. Check its path in settings.
+Для Minecraft {0} нужна Java {1} x64. Выберите её в настройках Java.|Minecraft {0} requires Java {1} x64. Select it in Java settings.
+Выбранная Java не подходит. Нужна Java {0} x64. {1}|The selected Java runtime is incompatible. Java {0} x64 is required. {1}
+Выберите сборку из списка.|Select a modpack from the list.
+Загружаем каталог…|Loading catalog…
+Загружаем ещё сборки…|Loading more modpacks…
+Сборок с такими фильтрами нет.|No modpacks match these filters.
+На этой странице нет подходящих сборок.|No matching modpacks on this page.
+Сборок в списке · {0} · Конец списка|Modpacks listed · {0} · End of results
+Сборок в списке · {0}|Modpacks listed · {0}
+Не удалось загрузить каталог.|Couldn’t load the catalog.
+Загружаем версии сборки…|Loading modpack versions…
+Приключения|Adventure
+Сражения|Combat
+Магия|Magic
+Квесты|Quests
+Технологии|Technology
+Сложные|Expert
+Лёгкие|Lightweight
+Мультиплеер|Multiplayer
+Оптимизация|Optimization
+Разное|Variety
+Установка отменена. Скачанные файлы сохранены.|Installation paused. Downloaded files are kept.
+Укажите файл, чтобы продолжить установку.|Select the required file to continue installing.
+Для установки не хватает места. Освободите место и продолжите установку.|Free some disk space, then resume installation.
+Не удалось сохранить профиль. Проверьте папку сборок и свободное место.|Couldn’t save the instance. Check the profiles folder and free disk space.
+Не удалось прочитать данные сборки.|Couldn’t read the modpack data.
+Операция отменена.|Operation canceled.
+Загружаем моды и библиотеки…|Loading mods and libraries…
+Загружаем текстуры и звуки…|Loading textures and sounds…
+Игра готова|Game ready
+Запускаем Minecraft|Starting Minecraft
+Подключаемся к Mojang…|Connecting to Mojang…
+Останавливаем загрузку…|Stopping the download…
+Копируем архив сборки…|Copying the modpack archive…
+Копируем файлы экземпляра FTB App…|Copying FTB App instance files…
+Устанавливаем из архива|Installing from archive
+Подходящих файлов для клиента нет.|No compatible client files are available.
+За установкой этой сборки можно перейти в официальный каталог.|Open the official catalog to install this modpack.
+Файлы этой версии можно скачать. Для запуска понадобится поддержка её модлоадера.|Files are available. Launching requires support for this mod loader.
+Файлы и настройки сборки будут установлены в отдельный профиль.|The modpack files and settings will be installed in a separate instance.
+Для этого файла нет проверяемой загрузки. Выберите другую версию или добавьте архив вручную.|This download can’t be verified. Select another version or import an archive.
+Эту версию можно открыть в официальном каталоге.|Open this version in the official catalog.
+Ищем совместимые файлы…|Searching for compatible files…
+Совместимые файлы не найдены.|No compatible files found.
+Выберите проект и версию файла.|Select a project and a file version.
+Поиск отменён или не ответил вовремя.|The search was canceled or timed out.
+Выбранные файлы уже установлены.|The selected files are already installed.
+Установлено · {0} · файлов добавлено: {1}|Installed · {0} · files added: {1}
+Проверяем совместимость и зависимости…|Checking compatibility and dependencies…
+Проверяем файлы профиля…|Checking instance files…
+Скачиваем файлы…|Downloading files…
+Добавляем файлы в профиль…|Adding files to the instance…
+Подготавливаем Minecraft {0} для {1}…|Preparing Minecraft {0} for {1}…
+Получаем список файлов Mojang…|Getting the Mojang file list…
+Загрузка и проверка файлов|Downloading and verifying files
+Подбираем {0}…|Selecting {0}…
+Установка отменена. Проверенные файлы сохранены.|Installation canceled. Verified files are kept.
+Не удалось установить игру.|Couldn’t install Minecraft.
+Ссылка на страницу файла недоступна. Укажите файл, если он уже скачан.|The file page is unavailable. Select the file if you already downloaded it.
+Ищем в {0}|Looking in {0}
+Ищем скачанный файл…|Looking for the downloaded file…
+Укажите файл «{0}»|Select “{0}”
+Выбранный файл не совпал с версией мода, требуемой сборкой.|The selected file doesn’t match the mod version required by the modpack.
+Проверка модов|Mod check
+Обновить мод…|Update mod…
+Вернуть версию мода|Restore previous mod version
+История изменений|Change history
+Сохранить копию мира|Back up world
+Восстановить мир|Restore world
+Копии миров|World backups
+Не удалось прочитать мод {0}.|Couldn’t read mod {0}.
+В профиле есть моды, но загрузчик модов не выбран.|This instance has mods but no mod loader selected.
+{0}: требуется {1}, выбран {2}.|{0}: requires {1}; the instance uses {2}.
+Повторяется ID {0}: {1}.|Duplicate mod ID {0}: {1}.
+{0}: зависимость {1} не найдена в прочитанных файлах.|{0}: dependency {1} wasn’t found in the inspected files.
+{0}: не установлена обязательная зависимость {1}.|{0}: required dependency {1} is missing.
+Проверяем моды перед запуском…|Checking mods before launch…
+Продолжить запуск?|Continue launching?
+Запуск остановлен после проверки модов.|Launch stopped after the mod check.
+Проверяем моды…|Checking mods…
+Проверка не нашла явных проблем.|The mod check found no obvious issues.
+Проверяем обновление мода…|Checking for a mod update…
+Совместимых обновлений мода нет.|No compatible mod update is available.
+{0} • {1} → {2} • {3} • Minecraft {4} / {5}. Текущая версия будет сохранена для отката.|{0} • {1} → {2} • {3} • Minecraft {4} / {5}. The current file will be kept for rollback.
+Скачиваем новую версию мода…|Downloading the new mod version…
+Мод обновлён. Предыдущая версия сохранена.|Mod updated. The previous version was kept.
+Заменить текущий файл сохранённой версией мода?|Restore the saved mod version?
+Восстанавливаем версию мода…|Restoring the mod version…
+Предыдущая версия мода восстановлена.|The previous mod version has been restored.
+Мод изменился после проверки. Проверьте обновления снова.|The mod changed after the check. Check for updates again.
+Копия мода недоступна.|The mod backup is unavailable.
+Источник этого JAR не определён. Установите нужную версию через каталог.|The source of this JAR is unknown. Find the desired version in the catalog.
+У этой версии сборки нет истории обновления.|This instance has no recorded update history.
+При обновлении список модов не изменился.|The update did not change the mod list.
+Добавлен|Added
+Удалён|Removed
+Сохранён|Kept
+Обновлён|Updated
+Добавлен тобой|Added by you
+Сохраняем копию мира…|Backing up the world…
+Копия мира сохранена.|World backup saved.
+Восстанавливаем копию мира…|Restoring the world backup…
+Мир восстановлен отдельно: {0}|World restored as a separate save: {0}
+Выбранный мир недоступен.|The selected world isn’t available.
+Копия мира недоступна.|The world backup isn’t available.
+В копии нет файла level.dat.|The backup is missing level.dat.
+Символические ссылки в папках миров не поддерживаются.|Symbolic links in world folders aren’t supported.
+Слишком большой манифест мода.|The mod manifest is too large.
+{0}: требуется Minecraft {1}, выбран {2}.|{0}: requires Minecraft {1}; the instance uses {2}.

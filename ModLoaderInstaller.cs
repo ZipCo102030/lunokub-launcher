@@ -114,7 +114,7 @@ internal sealed partial class ModLoaderInstaller(string cache, HttpClient http)
         using var access = LockFiles(cache, profile, installing: true);
         string folder = InstallationFolder(cache, profile);
         var existing = FindInstallation(cache, profile);
-        progress.Report(new($"Подбираем {profile.Loader}…"));
+        progress.Report(new(string.Format(LauncherLanguage.Text("Подбираем {0}…"), profile.Loader)));
         string? revision = profile.LoaderVersion ?? (existing is not null ? ReadRevision(profile, existing.Id) : null);
         if (revision is null)
         {

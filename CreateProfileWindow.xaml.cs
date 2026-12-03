@@ -153,7 +153,7 @@ public partial class CreateProfileWindow : Window
         updatingPackFilters = true;
         try
         {
-            PackMinecraft.ItemsSource = new[] { new CatalogOption("", "Все версии") }
+            PackMinecraft.ItemsSource = new[] { new CatalogOption("", LauncherLanguage.Text("Все версии")) }
                 .Concat(versions.Where(version => version.Kind == "release").Select(version => new CatalogOption(version.Id, version.Id))).ToArray();
             PackMinecraft.SelectedIndex = 0;
             PackMinecraft.IsEnabled = provider != PackProvider.Technic;
@@ -168,7 +168,7 @@ public partial class CreateProfileWindow : Window
             };
             PackSortPicker.SelectedIndex = 0;
             PackSortPicker.IsEnabled = PackSortPicker.Items.Count > 1;
-            PackCategory.ItemsSource = new[] { new CatalogOption("", "Все темы") }
+            PackCategory.ItemsSource = new[] { new CatalogOption("", LauncherLanguage.Text("Все темы")) }
                 .Concat(themesByProvider.GetValueOrDefault(provider) ?? []).ToArray();
             PackCategory.SelectedIndex = 0;
             PackCategory.IsEnabled = PackCategory.Items.Count > 1;
@@ -417,7 +417,7 @@ public partial class CreateProfileWindow : Window
         PackTitle.Text = LauncherLanguage.Text("Версия сборки");
         PackDescription.Text = "";
         PackLink.Visibility = Visibility.Visible;
-        PackStatus.Text = "Выберите сборку из списка.";
+        PackStatus.Text = LauncherLanguage.Text("Выберите сборку из списка.");
         ShowError(null);
         UpdateAction();
         if (provider == PackProvider.Technic && !GameCatalog.HasTechnicConfiguration)
@@ -449,7 +449,7 @@ public partial class CreateProfileWindow : Window
         packListing = request;
         loadingPacks = true;
         LoadMorePacksButton.IsEnabled = false;
-        PackListMessage.Text = offset == 0 ? "Загружаем каталог…" : "Загружаем ещё сборки…";
+        PackListMessage.Text = LauncherLanguage.Text(offset == 0 ? "Загружаем каталог…" : "Загружаем ещё сборки…");
         try
         {
             string? key = provider == PackProvider.CurseForge ? curseForgeKey : null;
@@ -462,8 +462,8 @@ public partial class CreateProfileWindow : Window
             }
             nextPackOffset = results.NextOffset;
             PackListMessage.Text = packResults.Count == 0
-                ? nextPackOffset is null ? "Сборок с такими фильтрами нет." : "На этой странице нет подходящих сборок."
-                : nextPackOffset is null ? $"Сборок в списке · {packResults.Count} · Конец списка" : $"Сборок в списке · {packResults.Count}";
+                ? LauncherLanguage.Text(nextPackOffset is null ? "Сборок с такими фильтрами нет." : "На этой странице нет подходящих сборок.")
+                : string.Format(LauncherLanguage.Text(nextPackOffset is null ? "Сборок в списке · {0} · Конец списка" : "Сборок в списке · {0}"), packResults.Count);
             if (provider == PackProvider.Ftb && string.IsNullOrEmpty(search.Category))
                 await LoadPackCategoriesAsync(provider, key, packResults.ToArray(), request.Token);
         }
@@ -480,7 +480,7 @@ public partial class CreateProfileWindow : Window
             if (packListing == request)
             {
                 nextPackOffset = offset;
-                PackListMessage.Text = error is InvalidOperationException ? error.Message : "Не удалось загрузить каталог.";
+                PackListMessage.Text = LauncherLanguage.Text(error is InvalidOperationException ? error.Message : "Не удалось загрузить каталог.");
             }
         }
         finally
@@ -491,7 +491,7 @@ public partial class CreateProfileWindow : Window
                 loadingPacks = false;
                 LoadMorePacksButton.Visibility = nextPackOffset is not null ? Visibility.Visible : Visibility.Collapsed;
                 LoadMorePacksButton.IsEnabled = nextPackOffset is not null;
-                LoadMorePacksButton.Content = nextPackOffset == 0 ? "Повторить" : "Загрузить ещё";
+                LoadMorePacksButton.Content = LauncherLanguage.Text(nextPackOffset == 0 ? "Повторить" : "Загрузить ещё");
             }
         }
     }
@@ -546,7 +546,7 @@ public partial class CreateProfileWindow : Window
         updatingPackFilters = true;
         try
         {
-            var items = new[] { new CatalogOption("", "Все темы") }
+            var items = new[] { new CatalogOption("", LauncherLanguage.Text("Все темы")) }
                 .Concat(categories.Select(category => category with { Label = ThemeLabel(category.Label) })
                     .OrderBy(category => category.Label, StringComparer.CurrentCultureIgnoreCase)).ToArray();
             PackCategory.ItemsSource = items;
@@ -559,12 +559,12 @@ public partial class CreateProfileWindow : Window
         }
     }
 
-    private static string ThemeLabel(string name) => name.ToLowerInvariant() switch
+    private static string ThemeLabel(string name) => LauncherLanguage.Text(name.ToLowerInvariant() switch
     {
         "adventure" => "Приключения", "combat" => "Сражения", "magic" => "Магия", "quests" => "Квесты",
         "technology" or "tech" => "Технологии", "challenging" or "expert" => "Сложные", "lightweight" => "Лёгкие",
         "multiplayer" => "Мультиплеер", "optimization" => "Оптимизация", "kitchen-sink" => "Разное", _ => name
-    };
+    });
 
     private async void PackSelected(object sender, SelectionChangedEventArgs e)
     {
@@ -575,7 +575,7 @@ public partial class CreateProfileWindow : Window
         PackTitle.Text = pack.Title;
         PackDescription.Text = pack.Description;
         PackReleases.ItemsSource = null;
-        PackStatus.Text = "Загружаем версии сборки…";
+        PackStatus.Text = LauncherLanguage.Text("Загружаем версии сборки…");
         Suggest(pack.Title);
         UpdateAction();
         string? minecraft = CurrentSearch().Minecraft;
@@ -585,12 +585,12 @@ public partial class CreateProfileWindow : Window
             token.ThrowIfCancellationRequested();
             PackReleases.ItemsSource = releases;
             if (releases.Length == 0)
-                PackStatus.Text = pack.Provider is PackProvider.Modrinth or PackProvider.CurseForge
+                PackStatus.Text = LauncherLanguage.Text(pack.Provider is PackProvider.Modrinth or PackProvider.CurseForge
                     ? "Подходящих файлов для клиента нет."
-                    : "За установкой этой сборки можно перейти в официальный каталог.";
+                    : "За установкой этой сборки можно перейти в официальный каталог.");
             else
                 PackReleases.SelectedItem = releases.FirstOrDefault(file => file.CanDownload) ?? releases[0];
-        }, message => PackStatus.Text = message);
+        }, message => PackStatus.Text = LauncherLanguage.Text(message));
     }
 
     private void PackReleaseSelected(object sender, SelectionChangedEventArgs e)
@@ -598,13 +598,13 @@ public partial class CreateProfileWindow : Window
         ResetPackRetry();
         if (PackReleases.SelectedItem is PackFile file && Packs.SelectedItem is CatalogPack pack)
         {
-            PackStatus.Text = pack.Provider == PackProvider.Ftb || (pack.Provider == PackProvider.FtbLegacy && file.DownloadUrl is not null)
+            PackStatus.Text = LauncherLanguage.Text(pack.Provider == PackProvider.Ftb || (pack.Provider == PackProvider.FtbLegacy && file.DownloadUrl is not null)
                 ? "Файлы этой версии можно скачать. Для запуска понадобится поддержка её модлоадера."
                 : file.CanDownload
                 ? "Файлы и настройки сборки будут установлены в отдельный профиль."
                 : pack.Provider is PackProvider.Modrinth or PackProvider.CurseForge
                     ? "Для этого файла нет проверяемой загрузки. Выберите другую версию или добавьте архив вручную."
-                    : "Эту версию можно открыть в официальном каталоге.";
+                    : "Эту версию можно открыть в официальном каталоге.");
         }
         UpdateAction();
     }
@@ -843,7 +843,7 @@ public partial class CreateProfileWindow : Window
             resumeCreation = true;
             pendingPackFile = error.File;
             ManualPackFile.Visibility = Visibility.Visible;
-            ShowError(error.Message + " Укажите файл, чтобы продолжить установку.");
+            ShowError($"{error.Message} {LauncherLanguage.Text("Укажите файл, чтобы продолжить установку.")}");
         }
         catch (Exception error) when (IsOperationError(error))
         {
@@ -977,7 +977,7 @@ public partial class CreateProfileWindow : Window
 
     private void ShowError(string? message)
     {
-        ErrorText.Text = message ?? "";
+        ErrorText.Text = message is null ? "" : LauncherLanguage.Text(message);
         ErrorText.Visibility = message is null ? Visibility.Collapsed : Visibility.Visible;
         if (message is not null)
         {

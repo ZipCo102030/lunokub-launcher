@@ -179,8 +179,12 @@
                         Padding="8,4" Margin="6,0" Visibility="Collapsed" Click="CancelInstall"/>
                 <Button x:Name="DiagnosisButton" DockPanel.Dock="Right" Style="{StaticResource Button}"
                         Padding="8,4" Margin="6,0" Visibility="Collapsed" Click="OpenDiagnosis"/>
+                <Button x:Name="DiagnosisJournalButton" DockPanel.Dock="Right" Style="{StaticResource Button}"
+                        Content="{loc:Loc &quot;Журнал&quot;}" Padding="8,4" Margin="6,0" Visibility="Collapsed" Click="OpenGameJournal"/>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
                     <DockPanel x:Name="PackQueueBar" Visibility="Collapsed" Margin="0,0,0,6">
+                        <Button x:Name="PackQueueListButton" DockPanel.Dock="Right" Style="{StaticResource Button}"
+                                Content="{loc:Loc &quot;Очередь&quot;}" Padding="8,4" Margin="8,0,0,0" Click="OpenPackQueueList"/>
                         <Button x:Name="RemovePackQueueButton" DockPanel.Dock="Right" Style="{StaticResource Button}"
                                 Content="{loc:Loc &quot;Убрать&quot;}" Padding="8,4" Margin="8,0,0,0" Click="RemoveQueuedPack"/>
                         <Button x:Name="PackQueueButton" DockPanel.Dock="Right" Style="{StaticResource Button}"

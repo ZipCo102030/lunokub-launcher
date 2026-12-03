@@ -19,6 +19,8 @@ Set up vanilla Minecraft, add a few mods, or try a full modpack from one library
 - **Versions and modpacks.** Install Vanilla, choose a mod loader, import archives, and organize instances into groups. Install an instance and launch it whenever you’re ready.
 - **Modrinth catalog.** Find mods, resource packs, and shaders for your Minecraft version and mod loader.
 - **Download queue.** Pause an installation and resume it later. Verified files stay in the cache.
+- **Mod checks and updates.** Check an instance before launch, update recognized mods individually, and restore the previous file when needed.
+- **Change history and world backups.** Review mod changes after an update, back up individual worlds, and restore them as separate saves.
 - **Appearance.** Choose from six themes, set your own wallpaper, or enable the shooting star in the night theme.
 
 <details>

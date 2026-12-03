@@ -344,6 +344,7 @@
                             <Button x:Name="PinAction" Style="{StaticResource ProfileAction}" Content="{Binding PinActionText}" Click="Pin"/>
                             <Button x:Name="UpdatePackAction" Style="{StaticResource ProfileAction}" Content="{loc:Loc &quot;Обновить сборку…&quot;}" Click="UpdatePack"/>
                             <Button x:Name="RestoreBackupAction" Style="{StaticResource ProfileAction}" Content="{loc:Loc &quot;Восстановить копию…&quot;}" Click="RestoreBackup"/>
+                            <Button x:Name="RollbackAction" Style="{StaticResource ProfileAction}" Content="{loc:Loc &quot;Вернуться к предыдущей версии&quot;}" Click="Rollback"/>
                             <Button Style="{StaticResource ProfileAction}" Content="{Binding FolderActionText}" Click="OpenFolder"/>
                             <Button x:Name="ExportAction" Style="{StaticResource ProfileAction}" Content="{loc:Loc &quot;Экспортировать в ZIP…&quot;}" Click="Export"/>
                             <Button x:Name="CopyAction" Style="{StaticResource ProfileAction}" Content="{loc:Loc &quot;Копировать сборку&quot;}" Click="Copy"/>

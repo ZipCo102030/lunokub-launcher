@@ -47,6 +47,7 @@ internal sealed record GameProfile(Guid Id, string Name, string MinecraftVersion
     public bool IsPinned { get; init; }
     public PackReference? InstalledPack { get; init; }
     public Guid? BackupOwnerId { get; init; }
+    public string? UpdateBackupName { get; init; }
     [JsonIgnore]
     public bool HasBackup { get; init; }
     public string Notes { get; init; } = "";
@@ -138,7 +139,7 @@ internal sealed class ProfileLibrary(string root)
                     (profile.Pack is null || Enum.IsDefined(profile.Pack.Provider)))
                 {
                     profiles.Add(profile with { HasBackup = LatestBackup(profile.Id) is not null ||
-                        (profile.BackupOwnerId is Guid owner && LatestBackup(owner) is not null) });
+                        PreviousVersionBackup(profile) is not null });
                     continue;
                 }
             }
@@ -325,7 +326,7 @@ internal sealed class ProfileLibrary(string root)
     {
         Id = Guid.NewGuid(),
         Name = source.Name[..Math.Min(source.Name.Length, 64 - suffix.Length)].TrimEnd() + suffix,
-        LastPlayed = null, PlaySeconds = 0, LastSessionSeconds = 0, HasBackup = false, BackupOwnerId = null
+        LastPlayed = null, PlaySeconds = 0, LastSessionSeconds = 0, HasBackup = false, BackupOwnerId = null, UpdateBackupName = null
     };
 
     private string BackupFolder(Guid profileId) => Path.Combine(root, ".backups", profileId.ToString("N"));
@@ -351,8 +352,34 @@ internal sealed class ProfileLibrary(string root)
         if (path is null && source.BackupOwnerId is Guid previous)
         {
             owner = previous;
-            path = LatestBackup(owner);
+            path = PreviousVersionBackup(source);
         }
+        return await RestoreSnapshotAsync(path, owner, token);
+    }
+
+    internal async Task<GameProfile> RollbackAsync(GameProfile source, CancellationToken token)
+    {
+        if (source.BackupOwnerId is not Guid previous)
+            throw new InvalidDataException("Для этой сборки нет предыдущей версии.");
+        token.ThrowIfCancellationRequested();
+        GameProfile? existing = Load(out _).FirstOrDefault(profile => profile.Id == previous);
+        return existing ?? await RestoreSnapshotAsync(PreviousVersionBackup(source), previous, token);
+    }
+
+    private string? PreviousVersionBackup(GameProfile source)
+    {
+        if (source.BackupOwnerId is not Guid owner)
+            return null;
+        if (source.UpdateBackupName is not string name)
+            return LatestBackup(owner);
+        if (name != Path.GetFileName(name) || !name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+            return null;
+        string path = Path.Combine(BackupFolder(owner), name);
+        return File.Exists(path) ? path : null;
+    }
+
+    private async Task<GameProfile> RestoreSnapshotAsync(string? path, Guid owner, CancellationToken token)
+    {
         if (path is null)
             throw new FileNotFoundException("Резервная копия не найдена.");
         using var archive = ZipFile.OpenRead(path);
@@ -408,14 +435,25 @@ internal sealed class ProfileLibrary(string root)
         string snapshot = Path.Combine(backups, $"{DateTime.UtcNow:yyyyMMdd-HHmmssfff}-{Guid.NewGuid():N}.zip");
         await ProfileBackup.ExportAsync(ProfileFolder(source), snapshot, token);
 
-        var copy = SeparateCopy(source, " — обновление") with { InstalledPack = release, BackupOwnerId = source.Id };
+        var copy = SeparateCopy(source, " — обновление") with
+        {
+            InstalledPack = release, BackupOwnerId = source.Id, UpdateBackupName = Path.GetFileName(snapshot)
+        };
         return await WriteCopyAsync(copy, async (staging, cancellation) =>
         {
             PackGame metadata = await install(staging, cancellation);
             string destination = Path.Combine(staging, GameDirectory);
             await ProfileBackup.CopyPlayerDataAsync(game, destination, cancellation);
+            var history = await ModInventory.CompareAsync(game, destination, cancellation);
+            await File.WriteAllTextAsync(Path.Combine(staging, "mod-changes.json"), JsonSerializer.Serialize(history, JsonOptions), cancellation);
             return copy with { MinecraftVersion = metadata.Minecraft, Loader = metadata.Loader, LoaderVersion = metadata.LoaderVersion };
         }, token);
+    }
+
+    internal ModChange[]? ReadModChanges(GameProfile profile)
+    {
+        string path = Path.Combine(ProfileFolder(profile), "mod-changes.json");
+        return File.Exists(path) ? JsonSerializer.Deserialize<ModChange[]>(File.ReadAllText(path), JsonOptions) ?? [] : null;
     }
 
     private Task<GameProfile> WriteCopyAsync(GameProfile copy, Func<string, CancellationToken, Task> write, CancellationToken token) =>

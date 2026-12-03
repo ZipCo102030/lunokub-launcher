@@ -322,9 +322,11 @@ internal sealed partial class GameCatalog(HttpClient http)
     private Task<JsonDocument> GetJsonAsync(string url, string? apiKey, CancellationToken token) =>
         DownloadFailures.RetryAsync(() => FetchJsonAsync(url, apiKey, token), token);
 
-    private async Task<JsonDocument> FetchJsonAsync(string url, string? apiKey, CancellationToken token)
+    private async Task<JsonDocument> FetchJsonAsync(string url, string? apiKey, CancellationToken token, string? json = null)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        using var request = new HttpRequestMessage(json is null ? HttpMethod.Get : HttpMethod.Post, url);
+        if (json is not null)
+            request.Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
         request.Headers.UserAgent.ParseAdd("Lunokub/0.1 (Windows Minecraft launcher prototype)");
         if (apiKey is not null)
         {

@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace Lunokub;
 
-internal sealed class GameJavaException(string message) : InvalidOperationException(message);
+internal sealed class GameJavaException(string message, Exception? inner = null) : InvalidOperationException(message, inner);
 
 internal sealed class LocalGameRunner(string cache)
 {
@@ -164,7 +164,7 @@ internal sealed class LocalGameRunner(string cache)
             try
             {
                 if (!process.Start())
-                    throw new InvalidOperationException("Не удалось запустить Java.");
+                    throw new GameJavaException(LauncherLanguage.Text("Не удалось запустить Java."));
                 process.BeginOutputReadLine();
                 process.BeginErrorReadLine();
                 return new LocalGame(process, runLock, loaderLock, argumentFile);
@@ -180,7 +180,7 @@ internal sealed class LocalGameRunner(string cache)
             LocalGame.DeleteArgumentFile(argumentFile);
             loaderLock?.Dispose();
             runLock.Dispose();
-            throw new IOException("Windows не смогла запустить Java. Проверьте путь в настройках.", error);
+            throw new GameJavaException(LauncherLanguage.Text("Windows не смогла запустить Java. Проверьте путь в настройках."), error);
         }
         catch
         {
@@ -205,12 +205,14 @@ internal sealed class LocalGameRunner(string cache)
         if (string.IsNullOrEmpty(executable) && settings.AutomaticJava && provisioner is not null)
             executable = await provisioner.EnsureAsync(major, status ?? (_ => { }), token);
         if (string.IsNullOrEmpty(executable))
-            throw new GameJavaException($"Для Minecraft {version} нужна Java {major} x64. Выберите её в настройках Java.");
+            throw new GameJavaException(string.Format(LauncherLanguage.Text(
+                "Для Minecraft {0} нужна Java {1} x64. Выберите её в настройках Java."), version, major));
         if (!settings.AutomaticJava)
         {
             var check = await JavaRuntime.CheckAsync(executable, token);
             if (!check.Success || check.Major != major || !check.Is64Bit)
-                throw new GameJavaException($"Выбранная Java не подходит. Нужна Java {major} x64. {check.Message}");
+                throw new GameJavaException(string.Format(LauncherLanguage.Text(
+                    "Выбранная Java не подходит. Нужна Java {0} x64. {1}"), major, check.Message));
         }
         return executable;
     }

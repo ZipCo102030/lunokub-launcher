@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 
 namespace Lunokub;
@@ -140,8 +141,13 @@ public partial class MainWindow
                 if (visibleProfile && IsLoaded)
                 {
                     LoadLibrary(profile.Id, reveal: true);
-                    if (!IsBusy && SupportsLaunch(profile) && !IsProfileInstalled(profile))
+                    if (SupportsLaunch(profile) && !IsProfileInstalled(profile))
                     {
+                        if (IsBusy)
+                        {
+                            packQueueMessage = "Файлы сборки готовы. Продолжите очередь, когда лаунчер освободится.";
+                            return;
+                        }
                         transfer.Begin("Подготавливаем Minecraft и загрузчик…");
                         if (!await InstallProfileAsync(profile, queueToken: request.Token))
                         {
@@ -183,20 +189,36 @@ public partial class MainWindow
         bool running = activePackQueue is not null;
         PackQueueBar.Visibility = packQueue.Count != 0 || packQueueMessage is not null ? Visibility.Visible : Visibility.Collapsed;
         PackQueueButton.Visibility = packQueue.Count != 0 ? Visibility.Visible : Visibility.Collapsed;
+        PackQueueListButton.Visibility = PackQueueButton.Visibility;
         RemovePackQueueButton.Visibility = !running && packQueue.Count != 0 ? Visibility.Visible : Visibility.Collapsed;
         PackQueueButton.IsEnabled = activePackQueue?.IsCancellationRequested != true;
-        PackQueueButton.Content = running ? "Пауза" : "Продолжить";
+        PackQueueButton.Content = LauncherLanguage.Text(running ? "Пауза" : "Продолжить");
         PackQueueProgress.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
         if (packQueue.FirstOrDefault() is not PackInstallJob job)
         {
-            PackQueueText.Text = packQueueMessage;
+            PackQueueText.Text = packQueueMessage is not null ? LauncherLanguage.Text(packQueueMessage) : "";
             return;
         }
         var state = progress?.Read();
         PackQueueProgress.IsIndeterminate = state?.Percent is null;
         PackQueueProgress.Value = state?.Percent ?? 0;
-        PackQueueText.Text = $"Загрузки · {packQueue.Count}   {job.Name} · {state?.Stage ?? packQueueMessage ?? "Ожидает продолжения"}";
+        string stage = state?.Stage ?? LauncherLanguage.Text(packQueueMessage ?? "Ожидает продолжения");
+        PackQueueText.Text = $"{LauncherLanguage.Text("Загрузки")} · {packQueue.Count}   {job.Name} · {stage}";
         if (!string.IsNullOrEmpty(state?.Detail))
             PackQueueText.Text += $" · {state.Value.Detail}";
+    }
+
+    private void OpenPackQueueList(object sender, RoutedEventArgs e)
+    {
+        var menu = CreateToolbarMenu((Button)sender);
+        for (int index = 0; index < packQueue.Count; index++)
+        {
+            string state = index != 0 ? "В очереди" : activePackQueue is not null ? "В работе" : "Ожидает продолжения";
+            menu.Items.Add(new MenuItem
+            {
+                Header = $"{packQueue[index].Name} · {LauncherLanguage.Text(state)}", IsEnabled = false
+            });
+        }
+        menu.IsOpen = menu.HasItems;
     }
 }

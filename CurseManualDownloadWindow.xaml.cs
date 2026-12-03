@@ -47,7 +47,7 @@ public partial class CurseManualDownloadWindow : Window
             if (request.Page is not null)
                 OpenBrowser();
             else
-                Feedback.Text = "Ссылка на страницу файла недоступна. Укажите файл, если он уже скачан.";
+                Feedback.Text = LauncherLanguage.Text("Ссылка на страницу файла недоступна. Укажите файл, если он уже скачан.");
             timer.Start();
         };
     }
@@ -84,7 +84,7 @@ public partial class CurseManualDownloadWindow : Window
         }
         catch (Exception error) when (error is InvalidOperationException or Win32Exception)
         {
-            Feedback.Text = "Не удалось открыть браузер. Можно указать уже скачанный файл.";
+            Feedback.Text = LauncherLanguage.Text("Не удалось открыть браузер. Можно указать уже скачанный файл.");
         }
     }
 
@@ -140,7 +140,7 @@ public partial class CurseManualDownloadWindow : Window
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             if (IsVisible)
-                Feedback.Text = "Папка недоступна. Укажите папку загрузок браузера.";
+                Feedback.Text = LauncherLanguage.Text("Папка недоступна. Выберите папку загрузок браузера.");
         }
         finally
         {
@@ -150,7 +150,7 @@ public partial class CurseManualDownloadWindow : Window
 
     private void UpdateLocation()
     {
-        DownloadsLocation.Text = $"Ищем в {downloads}";
+        DownloadsLocation.Text = string.Format(LauncherLanguage.Text("Ищем в {0}"), downloads);
         DownloadsLocation.ToolTip = downloads;
     }
 
@@ -163,12 +163,12 @@ public partial class CurseManualDownloadWindow : Window
         bool changed = false;
         try
         {
-            var picker = new OpenFolderDialog { Title = "Папка загрузок браузера", InitialDirectory = downloads };
+            var picker = new OpenFolderDialog { Title = LauncherLanguage.Text("Папка загрузок браузера"), InitialDirectory = downloads };
             if (picker.ShowDialog(this) != true)
                 return;
             downloads = picker.FolderName;
             UpdateLocation();
-            Feedback.Text = "Ищем скачанный файл…";
+            Feedback.Text = LauncherLanguage.Text("Ищем скачанный файл…");
             changed = true;
         }
         finally
@@ -189,7 +189,7 @@ public partial class CurseManualDownloadWindow : Window
         var token = lifetime.Token;
         try
         {
-            var picker = new OpenFileDialog { Title = $"Укажите файл «{request.File.Title}»", CheckFileExists = true,
+            var picker = new OpenFileDialog { Title = string.Format(LauncherLanguage.Text("Укажите файл «{0}»"), request.File.Title), CheckFileExists = true,
                 FileName = request.File.Title, InitialDirectory = downloads };
             if (picker.ShowDialog(this) != true)
                 return;
@@ -201,7 +201,7 @@ public partial class CurseManualDownloadWindow : Window
         catch (Exception error) when (error is InvalidDataException or IOException or UnauthorizedAccessException)
         {
             if (IsVisible)
-                Feedback.Text = error.Message;
+                Feedback.Text = LauncherLanguage.Text(error.Message);
         }
         finally
         {

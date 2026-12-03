@@ -37,7 +37,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $payload 'Lunokub.exe') -PathType Le
     throw 'The payload must contain Lunokub and the self-contained .NET runtime.'
 }
 $localData = Get-ChildItem -LiteralPath $payload -Recurse -Force | Where-Object {
-    $_.Name -match '(?i)\.dpapi$|\.pdb$|^\.env(?:\.|$)|^settings\.json$|^release-feed\.txt$|^pack-install-queue\.json$|^(profiles|logs|minecraft-cache)$'
+    $_.Name -match '(?i)\.(?:dpapi|pdb|jar|mca|mrpack|log)$|^\.env(?:\.|$)|^(?:settings\.json|accounts\.json|release-feed\.txt|pack-install-queue\.json|level\.dat|servers\.dat)$|^(?:profiles|saves|mods|resourcepacks|shaderpacks|logs|minecraft-cache|\.minecraft|\.lunokub)$'
 }
 if ($localData) { throw 'Unexpected local or debug files in the installer payload.' }
 

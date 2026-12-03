@@ -87,7 +87,11 @@ internal sealed partial class GameCatalog
                 try
                 {
                     if (provider == PackProvider.CurseForge)
+                    {
                         await DownloadCurseDependencyAsync(file, target, curseKey, cancellation, RequestCurseFilesAsync is null);
+                        if (Path.GetExtension(target).Equals(".jar", StringComparison.OrdinalIgnoreCase))
+                            await ModInventory.MarkAsync(destination, target, new(false, file.CurseProjectId, file.Id), cancellation);
+                    }
                     else
                         await DownloadPackFileAsync(provider, file, target, IgnoreProgress.Instance, cancellation);
                 }
@@ -129,11 +133,15 @@ internal sealed partial class GameCatalog
         if (!manualFiles.IsEmpty)
         {
             var pending = manualFiles.OrderBy(entry => entry.Request.File.Title, StringComparer.CurrentCultureIgnoreCase).ToArray();
-            TransferProgress?.Begin($"Ожидаем файлы CurseForge · {pending.Length}");
+            TransferProgress?.Begin(string.Format(LauncherLanguage.Text("Ожидаем файлы CurseForge · {0}"), pending.Length));
             if (!await manualTask)
                 throw new CurseManualDownloadCancelledException();
             foreach (var (target, request) in pending)
+            {
                 await DownloadPackFileAsync(provider, request.File with { DownloadUrl = null }, target, IgnoreProgress.Instance, token);
+                if (Path.GetExtension(target).Equals(".jar", StringComparison.OrdinalIgnoreCase))
+                    await ModInventory.MarkAsync(destination, target, new(false, request.File.CurseProjectId, request.File.Id), token);
+            }
         }
         else
             await manualTask;
