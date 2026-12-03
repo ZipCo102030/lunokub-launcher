@@ -1,8 +1,8 @@
 <Window x:Class="Lunokub.ProfileEditorWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="clr-namespace:Lunokub"
         xmlns:local="clr-namespace:Lunokub"
-        Title="Настройки сборки · Lunokub" Width="940" Height="685" MinWidth="720" MinHeight="525"
+        Title="{loc:Loc &quot;Настройки сборки · Lunokub&quot;}" Width="940" Height="685" MinWidth="720" MinHeight="525"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource Background}"
         Foreground="{DynamicResource Ink}" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
     <Window.Resources>
@@ -101,7 +101,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <DockPanel Grid.ColumnSpan="2" Margin="0,0,0,10">
-            <Button DockPanel.Dock="Right" Style="{StaticResource Button}" Content="Папка игры" Click="OpenGameFolder"
+            <Button DockPanel.Dock="Right" Style="{StaticResource Button}" Content="{loc:Loc &quot;Папка игры&quot;}" Click="OpenGameFolder"
                     Margin="8,0,0,0" VerticalAlignment="Center"/>
             <StackPanel>
                 <TextBlock x:Name="Header" FontSize="23" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
@@ -111,15 +111,15 @@
         <Border Grid.Row="1" Background="{DynamicResource Surface}" CornerRadius="16" Margin="0,0,5,0" Padding="7,8">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel>
-                    <RadioButton Style="{StaticResource SidebarLink}" Content="Версия" GroupName="Editor" Tag="0" IsChecked="True" Click="Navigate"/>
-                    <RadioButton x:Name="LaunchTab" Style="{StaticResource SidebarLink}" Content="Запуск" GroupName="Editor" Tag="1" Click="Navigate"/>
-                    <RadioButton Style="{StaticResource SidebarLink}" Content="Моды" GroupName="Editor" Tag="2" Click="Navigate"/>
-                    <RadioButton Style="{StaticResource SidebarLink}" Content="Ресурспаки" GroupName="Editor" Tag="7" Click="Navigate"/>
-                    <RadioButton Style="{StaticResource SidebarLink}" Content="Шейдеры" GroupName="Editor" Tag="8" Click="Navigate"/>
-                    <RadioButton Style="{StaticResource SidebarLink}" Content="Миры и серверы" GroupName="Editor" Tag="3" Click="Navigate"/>
-                    <RadioButton Style="{StaticResource SidebarLink}" Content="Снимки" GroupName="Editor" Tag="4" Click="Navigate"/>
-                    <RadioButton Style="{StaticResource SidebarLink}" Content="Заметки" GroupName="Editor" Tag="5" Click="Navigate"/>
-                    <RadioButton Style="{StaticResource SidebarLink}" Content="Журналы" GroupName="Editor" Tag="6" Click="Navigate"/>
+                    <RadioButton Style="{StaticResource SidebarLink}" Content="{loc:Loc &quot;Версия&quot;}" GroupName="Editor" Tag="0" IsChecked="True" Click="Navigate"/>
+                    <RadioButton x:Name="LaunchTab" Style="{StaticResource SidebarLink}" Content="{loc:Loc &quot;Запуск&quot;}" GroupName="Editor" Tag="1" Click="Navigate"/>
+                    <RadioButton Style="{StaticResource SidebarLink}" Content="{loc:Loc &quot;Моды&quot;}" GroupName="Editor" Tag="2" Click="Navigate"/>
+                    <RadioButton Style="{StaticResource SidebarLink}" Content="{loc:Loc &quot;Ресурспаки&quot;}" GroupName="Editor" Tag="7" Click="Navigate"/>
+                    <RadioButton Style="{StaticResource SidebarLink}" Content="{loc:Loc &quot;Шейдеры&quot;}" GroupName="Editor" Tag="8" Click="Navigate"/>
+                    <RadioButton Style="{StaticResource SidebarLink}" Content="{loc:Loc &quot;Миры и серверы&quot;}" GroupName="Editor" Tag="3" Click="Navigate"/>
+                    <RadioButton Style="{StaticResource SidebarLink}" Content="{loc:Loc &quot;Снимки&quot;}" GroupName="Editor" Tag="4" Click="Navigate"/>
+                    <RadioButton Style="{StaticResource SidebarLink}" Content="{loc:Loc &quot;Заметки&quot;}" GroupName="Editor" Tag="5" Click="Navigate"/>
+                    <RadioButton Style="{StaticResource SidebarLink}" Content="{loc:Loc &quot;Журналы&quot;}" GroupName="Editor" Tag="6" Click="Navigate"/>
                 </StackPanel>
             </ScrollViewer>
         </Border>
@@ -129,29 +129,29 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <Border Style="{StaticResource Card}" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Heading}" Text="Профиль"/>
-                            <TextBlock Text="Название" Style="{StaticResource Hint}" Margin="0,0,0,4"/>
-                            <TextBox x:Name="NameBox" MaxLength="64" Height="33" AutomationProperties.Name="Название профиля" TextChanged="MarkDirty"/>
-                            <TextBlock Text="Группа" Style="{StaticResource Hint}" Margin="0,10,0,4"/>
-                            <TextBox x:Name="GroupBox" MaxLength="48" Height="33" AutomationProperties.Name="Группа профиля" TextChanged="MarkDirty"/>
-                            <TextBlock Text="Группа появится на карточке и в списке фильтров библиотеки." Style="{StaticResource Hint}" Margin="0,7,0,0"/>
+                            <TextBlock Style="{StaticResource Heading}" Text="{loc:Loc &quot;Профиль&quot;}"/>
+                            <TextBlock Text="{loc:Loc &quot;Название&quot;}" Style="{StaticResource Hint}" Margin="0,0,0,4"/>
+                            <TextBox x:Name="NameBox" MaxLength="64" Height="33" AutomationProperties.Name="{loc:Loc &quot;Название профиля&quot;}" TextChanged="MarkDirty"/>
+                            <TextBlock Text="{loc:Loc &quot;Группа&quot;}" Style="{StaticResource Hint}" Margin="0,10,0,4"/>
+                            <TextBox x:Name="GroupBox" MaxLength="48" Height="33" AutomationProperties.Name="{loc:Loc &quot;Группа профиля&quot;}" TextChanged="MarkDirty"/>
+                            <TextBlock Text="{loc:Loc &quot;Группа появится на карточке и в списке фильтров библиотеки.&quot;}" Style="{StaticResource Hint}" Margin="0,7,0,0"/>
                             <WrapPanel Margin="0,12,0,0">
-                                <Button x:Name="DuplicateButton" Style="{StaticResource Button}" Content="Дублировать"
+                                <Button x:Name="DuplicateButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;Дублировать&quot;}"
                                         Click="DuplicateProfile" Margin="0,0,8,4"/>
-                                <Button x:Name="ExportButton" Style="{StaticResource Button}" Content="Резервная копия ZIP"
+                                <Button x:Name="ExportButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;Резервная копия ZIP&quot;}"
                                         Click="ExportProfile" Margin="0,0,0,4"/>
                             </WrapPanel>
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Heading}" Text="Компоненты"/>
-                            <TextBlock Text="Версия Minecraft" Style="{StaticResource Hint}" Margin="0,0,0,4"/>
+                            <TextBlock Style="{StaticResource Heading}" Text="{loc:Loc &quot;Компоненты&quot;}"/>
+                            <TextBlock Text="{loc:Loc &quot;Версия Minecraft&quot;}" Style="{StaticResource Hint}" Margin="0,0,0,4"/>
                             <ComboBox x:Name="VersionPicker" Style="{StaticResource ProfilePicker}" Height="33" DisplayMemberPath="Id"
-                                      AutomationProperties.Name="Версия Minecraft" SelectionChanged="VersionChanged"/>
-                            <TextBlock Text="Загрузчик" Style="{StaticResource Hint}" Margin="0,10,0,4"/>
+                                      AutomationProperties.Name="{loc:Loc &quot;Версия Minecraft&quot;}" SelectionChanged="VersionChanged"/>
+                            <TextBlock Text="{loc:Loc &quot;Загрузчик&quot;}" Style="{StaticResource Hint}" Margin="0,10,0,4"/>
                             <ComboBox x:Name="LoaderPicker" Style="{StaticResource ProfilePicker}" Height="33"
-                                      AutomationProperties.Name="Загрузчик" SelectionChanged="MarkDirty"/>
+                                      AutomationProperties.Name="{loc:Loc &quot;Загрузчик&quot;}" SelectionChanged="MarkDirty"/>
                             <TextBlock x:Name="VersionInfo" Style="{StaticResource Hint}" Margin="0,8,0,0"/>
                         </StackPanel>
                     </Border>
@@ -160,29 +160,29 @@
 
             <ScrollViewer x:Name="LaunchPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="Выбранные здесь параметры действуют только для этой сборки."
+                    <TextBlock DockPanel.Dock="Top" Text="{loc:Loc &quot;Выбранные здесь параметры действуют только для этой сборки.&quot;}"
                                Style="{StaticResource Hint}" Margin="0,0,0,12"/>
                     <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <StackPanel>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <CheckBox x:Name="OverrideJava" Content="Задать Java для этой сборки" Click="LaunchChanged"/>
+                            <CheckBox x:Name="OverrideJava" Content="{loc:Loc &quot;Задать Java для этой сборки&quot;}" Click="LaunchChanged"/>
                             <StackPanel IsEnabled="{Binding IsChecked, ElementName=OverrideJava}">
-                                <CheckBox x:Name="AutoJava" Content="Подбирать и скачивать Java автоматически" Click="LaunchChanged"/>
+                                <CheckBox x:Name="AutoJava" Content="{loc:Loc &quot;Подбирать и скачивать Java автоматически&quot;}" Click="LaunchChanged"/>
                                 <DockPanel x:Name="ManualJavaRow">
-                                    <Button DockPanel.Dock="Right" Content="Выбрать Java" Style="{StaticResource Button}" Margin="8,0,0,0" Click="BrowseJava"/>
-                                    <TextBox x:Name="JavaPath" Height="33" AutomationProperties.Name="Java для сборки" TextChanged="MarkDirty"/>
+                                    <Button DockPanel.Dock="Right" Content="{loc:Loc &quot;Выбрать Java&quot;}" Style="{StaticResource Button}" Margin="8,0,0,0" Click="BrowseJava"/>
+                                    <TextBox x:Name="JavaPath" Height="33" AutomationProperties.Name="{loc:Loc &quot;Java для сборки&quot;}" TextChanged="MarkDirty"/>
                                 </DockPanel>
                             </StackPanel>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <CheckBox x:Name="OverrideMemory" Content="Задать лимит памяти для этой сборки" Click="LaunchChanged"/>
+                            <CheckBox x:Name="OverrideMemory" Content="{loc:Loc &quot;Задать лимит памяти для этой сборки&quot;}" Click="LaunchChanged"/>
                             <DockPanel IsEnabled="{Binding IsChecked, ElementName=OverrideMemory}" HorizontalAlignment="Left">
-                                <TextBox x:Name="MemoryBox" Width="104" Height="33" AutomationProperties.Name="Лимит памяти" TextChanged="MarkDirty"/>
-                                <TextBlock Style="{StaticResource Hint}" Text="МиБ" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                <TextBox x:Name="MemoryBox" Width="104" Height="33" AutomationProperties.Name="{loc:Loc &quot;Лимит памяти&quot;}" TextChanged="MarkDirty"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="{loc:Loc &quot;МиБ&quot;}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                             </DockPanel>
                         </StackPanel>
                     </Border>
@@ -190,22 +190,22 @@
                     <StackPanel Grid.Column="2">
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <CheckBox x:Name="OverrideWindow" Content="Задать параметры окна игры" Click="LaunchChanged"/>
+                            <CheckBox x:Name="OverrideWindow" Content="{loc:Loc &quot;Задать параметры окна игры&quot;}" Click="LaunchChanged"/>
                             <StackPanel IsEnabled="{Binding IsChecked, ElementName=OverrideWindow}">
-                                <CheckBox x:Name="Fullscreen" Content="Полноэкранный режим" Click="LaunchChanged"/>
+                                <CheckBox x:Name="Fullscreen" Content="{loc:Loc &quot;Полноэкранный режим&quot;}" Click="LaunchChanged"/>
                                 <StackPanel x:Name="GameSize" Orientation="Horizontal">
-                                    <TextBox x:Name="WidthBox" Width="76" Height="33" AutomationProperties.Name="Ширина окна" TextChanged="MarkDirty"/>
+                                    <TextBox x:Name="WidthBox" Width="76" Height="33" AutomationProperties.Name="{loc:Loc &quot;Ширина окна&quot;}" TextChanged="MarkDirty"/>
                                     <TextBlock Text="×" Margin="9,0" VerticalAlignment="Center"/>
-                                    <TextBox x:Name="HeightBox" Width="76" Height="33" AutomationProperties.Name="Высота окна" TextChanged="MarkDirty"/>
+                                    <TextBox x:Name="HeightBox" Width="76" Height="33" AutomationProperties.Name="{loc:Loc &quot;Высота окна&quot;}" TextChanged="MarkDirty"/>
                                 </StackPanel>
                             </StackPanel>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <CheckBox x:Name="MinimizeCheck" Content="Свернуть Lunokub при запуске" IsThreeState="True" Click="MarkDirty"/>
-                            <CheckBox x:Name="CrashCheck" Content="Открывать журнал при сбое" IsThreeState="True" Click="MarkDirty"/>
-                            <TextBlock Text="Черта в поле означает, что используется общая настройка." Style="{StaticResource Hint}"/>
+                            <CheckBox x:Name="MinimizeCheck" Content="{loc:Loc &quot;Свернуть Lunokub при запуске&quot;}" IsThreeState="True" Click="MarkDirty"/>
+                            <CheckBox x:Name="CrashCheck" Content="{loc:Loc &quot;Открывать журнал при сбое&quot;}" IsThreeState="True" Click="MarkDirty"/>
+                            <TextBlock Text="{loc:Loc &quot;Черта в поле означает, что используется общая настройка.&quot;}" Style="{StaticResource Hint}"/>
                         </StackPanel>
                     </Border>
                     </StackPanel>
@@ -215,50 +215,50 @@
 
             <DockPanel x:Name="ContentPage" Visibility="Collapsed">
                 <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                    <Button x:Name="AddFilesButton" Style="{StaticResource Button}" Content="+ Добавить файлы" Margin="0,0,8,5" Click="ImportFiles"/>
-                    <Button x:Name="ModCatalogButton" Style="{StaticResource Button}" Content="Скачать из каталога" Margin="0,0,8,5" Click="BrowseMods"/>
-                    <Button x:Name="SetupIrisButton" Style="{StaticResource Button}" Content="Настроить Iris" Margin="0,0,8,5"
+                    <Button x:Name="AddFilesButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;+ Добавить файлы&quot;}" Margin="0,0,8,5" Click="ImportFiles"/>
+                    <Button x:Name="ModCatalogButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;Скачать из каталога&quot;}" Margin="0,0,8,5" Click="BrowseMods"/>
+                    <Button x:Name="SetupIrisButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;Настроить Iris&quot;}" Margin="0,0,8,5"
                             Visibility="Collapsed" Click="SetupIris"/>
-                    <Button x:Name="ToggleFileButton" Style="{StaticResource Button}" Content="Переключить" Margin="0,0,8,5" Click="ToggleFile"/>
-                    <Button Style="{StaticResource Button}" Content="Открыть папку" Margin="0,0,8,5" Click="OpenContentFolder"/>
-                    <Button Style="{StaticResource Button}" Content="Обновить" Margin="0,0,0,5" Click="RefreshFiles"/>
+                    <Button x:Name="ToggleFileButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;Переключить&quot;}" Margin="0,0,8,5" Click="ToggleFile"/>
+                    <Button Style="{StaticResource Button}" Content="{loc:Loc &quot;Открыть папку&quot;}" Margin="0,0,8,5" Click="OpenContentFolder"/>
+                    <Button Style="{StaticResource Button}" Content="{loc:Loc &quot;Обновить&quot;}" Margin="0,0,0,5" Click="RefreshFiles"/>
                 </WrapPanel>
                 <TextBlock x:Name="ContentHint" DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,8,0,0"/>
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                    <TextBlock DockPanel.Dock="Left" Text="Поиск по файлам" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <TextBox x:Name="ContentSearch" MinHeight="30" TextChanged="ContentSearchChanged" AutomationProperties.Name="Поиск по файлам профиля"/>
+                    <TextBlock DockPanel.Dock="Left" Text="{loc:Loc &quot;Поиск по файлам&quot;}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox x:Name="ContentSearch" MinHeight="30" TextChanged="ContentSearchChanged" AutomationProperties.Name="{loc:Loc &quot;Поиск по файлам профиля&quot;}"/>
                 </DockPanel>
-                <ListBox x:Name="ContentList" ItemTemplate="{StaticResource FileRow}" SelectionChanged="ContentSelection" AutomationProperties.Name="Файлы контента"/>
+                <ListBox x:Name="ContentList" ItemTemplate="{StaticResource FileRow}" SelectionChanged="ContentSelection" AutomationProperties.Name="{loc:Loc &quot;Файлы контента&quot;}"/>
             </DockPanel>
 
             <Grid x:Name="WorldPage" Visibility="Collapsed">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="Миры профиля" Style="{StaticResource Heading}"/>
+                    <TextBlock DockPanel.Dock="Top" Text="{loc:Loc &quot;Миры профиля&quot;}" Style="{StaticResource Heading}"/>
                     <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                        <Button x:Name="PlayWorldButton" Style="{StaticResource Button}" Content="Открыть мир" Click="PlayWorld" Margin="0,0,8,4"/>
-                        <Button Style="{StaticResource Button}" Content="Папка миров" Click="OpenWorldFolder" Margin="0,0,0,4"/>
+                        <Button x:Name="PlayWorldButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;Открыть мир&quot;}" Click="PlayWorld" Margin="0,0,8,4"/>
+                        <Button Style="{StaticResource Button}" Content="{loc:Loc &quot;Папка миров&quot;}" Click="OpenWorldFolder" Margin="0,0,0,4"/>
                     </WrapPanel>
-                    <ListBox x:Name="WorldList" ItemTemplate="{StaticResource FileRow}" SelectionChanged="WorldSelection" AutomationProperties.Name="Миры"/>
+                    <ListBox x:Name="WorldList" ItemTemplate="{StaticResource FileRow}" SelectionChanged="WorldSelection" AutomationProperties.Name="{loc:Loc &quot;Миры&quot;}"/>
                 </DockPanel>
                 <DockPanel Grid.Column="2">
-                    <TextBlock DockPanel.Dock="Top" Text="Серверы профиля" Style="{StaticResource Heading}"/>
+                    <TextBlock DockPanel.Dock="Top" Text="{loc:Loc &quot;Серверы профиля&quot;}" Style="{StaticResource Heading}"/>
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                        <TextBlock Text="Название" Foreground="{DynamicResource Muted}" Margin="0,0,0,3"/>
-                        <TextBox x:Name="ServerName" MaxLength="64" Height="29" AutomationProperties.Name="Название сервера"
-                                 ToolTip="Название сервера"/>
-                        <TextBlock Text="Адрес" Foreground="{DynamicResource Muted}" Margin="0,5,0,3"/>
+                        <TextBlock Text="{loc:Loc &quot;Название&quot;}" Foreground="{DynamicResource Muted}" Margin="0,0,0,3"/>
+                        <TextBox x:Name="ServerName" MaxLength="64" Height="29" AutomationProperties.Name="{loc:Loc &quot;Название сервера&quot;}"
+                                 ToolTip="{loc:Loc &quot;Название сервера&quot;}"/>
+                        <TextBlock Text="{loc:Loc &quot;Адрес&quot;}" Foreground="{DynamicResource Muted}" Margin="0,5,0,3"/>
                         <DockPanel Margin="0,0,0,7">
-                            <Button DockPanel.Dock="Right" Style="{StaticResource Button}" Content="+ Добавить" Click="AddServer" Margin="6,0,0,0"/>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Button}" Content="{loc:Loc &quot;+ Добавить&quot;}" Click="AddServer" Margin="6,0,0,0"/>
                             <TextBox x:Name="ServerAddress" MaxLength="255" Height="31"
-                                     AutomationProperties.Name="Адрес сервера" ToolTip="Адрес сервера, например localhost:25565"/>
+                                     AutomationProperties.Name="{loc:Loc &quot;Адрес сервера&quot;}" ToolTip="{loc:Loc &quot;Адрес сервера, например localhost:25565&quot;}"/>
                         </DockPanel>
                         <WrapPanel>
-                            <Button x:Name="ConnectButton" Style="{StaticResource Button}" Content="Подключиться" Click="ConnectServer" Margin="0,0,8,4"/>
-                            <Button x:Name="RemoveServerButton" Style="{StaticResource Button}" Content="Убрать" Click="RemoveServer" Margin="0,0,0,4"/>
+                            <Button x:Name="ConnectButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;Подключиться&quot;}" Click="ConnectServer" Margin="0,0,8,4"/>
+                            <Button x:Name="RemoveServerButton" Style="{StaticResource Button}" Content="{loc:Loc &quot;Убрать&quot;}" Click="RemoveServer" Margin="0,0,0,4"/>
                         </WrapPanel>
                     </StackPanel>
-                    <ListBox x:Name="ServerList" SelectionChanged="ServerSelection" AutomationProperties.Name="Серверы">
+                    <ListBox x:Name="ServerList" SelectionChanged="ServerSelection" AutomationProperties.Name="{loc:Loc &quot;Серверы&quot;}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Margin="5,4">
@@ -275,12 +275,12 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="235"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                        <Button Style="{StaticResource Button}" Content="Папка снимков" Click="OpenScreenshotFolder" Margin="0,0,8,4"/>
-                        <Button Style="{StaticResource Button}" Content="Обновить" Click="RefreshShots" Margin="0,0,0,4"/>
+                        <Button Style="{StaticResource Button}" Content="{loc:Loc &quot;Папка снимков&quot;}" Click="OpenScreenshotFolder" Margin="0,0,8,4"/>
+                        <Button Style="{StaticResource Button}" Content="{loc:Loc &quot;Обновить&quot;}" Click="RefreshShots" Margin="0,0,0,4"/>
                     </WrapPanel>
                     <Grid>
-                        <ListBox x:Name="ShotList" ItemTemplate="{StaticResource FileRow}" SelectionChanged="ShotSelected" AutomationProperties.Name="Снимки"/>
-                        <TextBlock Text="Снимков пока нет" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                        <ListBox x:Name="ShotList" ItemTemplate="{StaticResource FileRow}" SelectionChanged="ShotSelected" AutomationProperties.Name="{loc:Loc &quot;Снимки&quot;}"/>
+                        <TextBlock Text="{loc:Loc &quot;Снимков пока нет&quot;}" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -296,41 +296,41 @@
                 </DockPanel>
                 <Border Grid.Column="2" Style="{StaticResource Card}" Margin="0">
                     <Grid>
-                        <TextBlock x:Name="ShotMessage" Text="Выберите снимок." Style="{StaticResource Hint}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="ShotMessage" Text="{loc:Loc &quot;Выберите снимок.&quot;}" Style="{StaticResource Hint}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         <Image x:Name="ShotPreview" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                     </Grid>
                 </Border>
             </Grid>
 
             <DockPanel x:Name="NotesPage" Visibility="Collapsed">
-                <TextBlock DockPanel.Dock="Top" Text="Заметки к сборке" Style="{StaticResource Heading}"/>
+                <TextBlock DockPanel.Dock="Top" Text="{loc:Loc &quot;Заметки к сборке&quot;}" Style="{StaticResource Heading}"/>
                 <TextBox x:Name="NotesBox" MaxLength="16000" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
                          VerticalContentAlignment="Stretch"
-                         AutomationProperties.Name="Заметки к сборке" TextChanged="MarkDirty"/>
+                         AutomationProperties.Name="{loc:Loc &quot;Заметки к сборке&quot;}" TextChanged="MarkDirty"/>
             </DockPanel>
 
             <DockPanel x:Name="LogsPage" Visibility="Collapsed">
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                    <Button DockPanel.Dock="Right" Style="{StaticResource Button}" Content="Копировать" Click="CopyLog" Margin="8,0,0,0"/>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource Button}" Content="Обновить" Click="RefreshLogs" Margin="8,0,0,0"/>
-                    <CheckBox x:Name="FollowLog" DockPanel.Dock="Right" Content="Следить" VerticalAlignment="Center"
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button}" Content="{loc:Loc &quot;Копировать&quot;}" Click="CopyLog" Margin="8,0,0,0"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button}" Content="{loc:Loc &quot;Обновить&quot;}" Click="RefreshLogs" Margin="8,0,0,0"/>
+                    <CheckBox x:Name="FollowLog" DockPanel.Dock="Right" Content="{loc:Loc &quot;Следить&quot;}" VerticalAlignment="Center"
                               Margin="10,0,0,0" Click="ChangeLogFollow"/>
                     <ComboBox x:Name="LogPicker" Style="{StaticResource ProfilePicker}" Height="33" DisplayMemberPath="Name"
-                              SelectionChanged="LogSelected" AutomationProperties.Name="Файл журнала"/>
+                              SelectionChanged="LogSelected" AutomationProperties.Name="{loc:Loc &quot;Файл журнала&quot;}"/>
                 </DockPanel>
                 <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                    <Button DockPanel.Dock="Right" Style="{StaticResource Button}" Content="Найти" Click="FindLog" Margin="8,0,0,0"/>
-                    <TextBox x:Name="LogQuery" Height="32" AutomationProperties.Name="Поиск по журналу"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button}" Content="{loc:Loc &quot;Найти&quot;}" Click="FindLog" Margin="8,0,0,0"/>
+                    <TextBox x:Name="LogQuery" Height="32" AutomationProperties.Name="{loc:Loc &quot;Поиск по журналу&quot;}"/>
                 </DockPanel>
                 <TextBox x:Name="LogText" IsReadOnly="True" FontFamily="Consolas" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
                          VerticalContentAlignment="Stretch"
-                         AutomationProperties.Name="Текст журнала"/>
+                         AutomationProperties.Name="{loc:Loc &quot;Текст журнала&quot;}"/>
             </DockPanel>
         </Grid>
         <Border Grid.Row="2" Grid.ColumnSpan="2" Padding="0,10,0,0">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Style="{StaticResource Button}" Content="Закрыть" IsCancel="True" Margin="8,0,0,0"/>
-                <Button x:Name="SaveButton" DockPanel.Dock="Right" Style="{StaticResource Button}" Content="Сохранить"
+                <Button DockPanel.Dock="Right" Style="{StaticResource Button}" Content="{loc:Loc &quot;Закрыть&quot;}" IsCancel="True" Margin="8,0,0,0"/>
+                <Button x:Name="SaveButton" DockPanel.Dock="Right" Style="{StaticResource Button}" Content="{loc:Loc &quot;Сохранить&quot;}"
                         Background="{DynamicResource Mint}" Foreground="{DynamicResource DarkInk}" FontWeight="SemiBold"
                         Click="Save" Margin="8,0,0,0" IsEnabled="False"/>
                 <TextBlock x:Name="Feedback" Style="{StaticResource Hint}" VerticalAlignment="Center"

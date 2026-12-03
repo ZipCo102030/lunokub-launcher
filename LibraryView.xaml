@@ -1,6 +1,6 @@
 <UserControl x:Class="Lunokub.LibraryView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="clr-namespace:Lunokub"
              Foreground="{DynamicResource Ink}">
     <UserControl.Resources>
         <Style x:Key="Tile" TargetType="ListBoxItem">
@@ -149,7 +149,7 @@
                               StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
                     </Border>
-                    <TextBlock Text="Библиотека" FontSize="27" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Text="{loc:Loc &quot;Библиотека&quot;}" FontSize="27" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 </StackPanel>
                 <Border DockPanel.Dock="Top" x:Name="ContinuePanel" Visibility="Collapsed"
                         Background="{DynamicResource SelectedSurface}" CornerRadius="14" Padding="9" Margin="0,0,0,14">
@@ -157,18 +157,18 @@
                         <Button x:Name="ContinueAction" DockPanel.Dock="Right" Style="{StaticResource Button}"
                                 Background="{DynamicResource Mint}" Foreground="{DynamicResource DarkInk}"
                                 Padding="12,6" MinHeight="34" FontWeight="SemiBold" Margin="10,0,0,0"
-                                VerticalAlignment="Center" Click="ContinueClicked" AutomationProperties.Name="Продолжить игру">
+                                VerticalAlignment="Center" Click="ContinueClicked" AutomationProperties.Name="{loc:Loc &quot;Продолжить игру&quot;}">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="M 0 0 L 9 5 L 0 10 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                       Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Продолжить игру" VerticalAlignment="Center"/>
+                                <TextBlock Text="{loc:Loc &quot;Продолжить игру&quot;}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Border DockPanel.Dock="Left" Width="54" Height="36" CornerRadius="8" Margin="0,0,10,0">
                             <Border.Background><ImageBrush ImageSource="Assets/panorama.png" Stretch="UniformToFill"/></Border.Background>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Последняя игра" Style="{StaticResource Hint}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{loc:Loc &quot;Последняя игра&quot;}" Style="{StaticResource Hint}" TextTrimming="CharacterEllipsis"/>
                             <TextBlock x:Name="ContinueName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </DockPanel>
@@ -192,7 +192,7 @@
                               Stroke="{DynamicResource Muted}" StrokeThickness="1.5" StrokeEndLineCap="Round"
                               VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <Button DockPanel.Dock="Right" Content="×" Padding="6,1" Margin="2,3,0,3" Width="28"
-                                Background="Transparent" Click="ClearSearchClicked" AutomationProperties.Name="Очистить поиск">
+                                Background="Transparent" Click="ClearSearchClicked" AutomationProperties.Name="{loc:Loc &quot;Очистить поиск&quot;}">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource Button}">
                                     <Style.Triggers>
@@ -204,7 +204,7 @@
                             </Button.Style>
                         </Button>
                         <Grid>
-                            <TextBlock Text="Поиск по названию, версии или группе" Foreground="{DynamicResource Muted}"
+                            <TextBlock Text="{loc:Loc &quot;Поиск по названию, версии или группе&quot;}" Foreground="{DynamicResource Muted}"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsHitTestVisible="False">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
@@ -220,7 +220,7 @@
                             <TextBox x:Name="SearchBox" Background="Transparent" Foreground="{DynamicResource Ink}"
                                      CaretBrush="{DynamicResource Ink}" VerticalContentAlignment="Center"
                                      TextChanged="SearchChanged" PreviewKeyDown="SearchKeyDown"
-                                     AutomationProperties.Name="Поиск по названию, версии или группе">
+                                     AutomationProperties.Name="{loc:Loc &quot;Поиск по названию, версии или группе&quot;}">
                                 <TextBox.Template>
                                     <ControlTemplate TargetType="TextBox">
                                         <Border Background="{TemplateBinding Background}">
@@ -240,7 +240,7 @@
                     <ListBox x:Name="ProfileCards" Background="Transparent" BorderThickness="0" Padding="0"
                              SelectionMode="Single" IsSynchronizedWithCurrentItem="False" ItemContainerStyle="{StaticResource Tile}"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="False"
-                             SelectionChanged="SelectionChanged" AutomationProperties.Name="Библиотека сборок">
+                             SelectionChanged="SelectionChanged" AutomationProperties.Name="{loc:Loc &quot;Библиотека сборок&quot;}">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
                         </ListBox.ItemsPanel>
@@ -284,7 +284,7 @@
                                         </Grid>
                                     </Border>
                                     <DockPanel Height="36" Margin="2,6,0,0">
-                                        <TextBlock DockPanel.Dock="Right" Text="★" Foreground="{DynamicResource Mint}" Margin="5,0,0,0" ToolTip="Закреплено">
+                                        <TextBlock DockPanel.Dock="Right" Text="★" Foreground="{DynamicResource Mint}" Margin="5,0,0,0" ToolTip="{loc:Loc &quot;Закреплено&quot;}">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -313,7 +313,7 @@
             <Border Grid.Column="2" Background="{DynamicResource Surface}" CornerRadius="17" Padding="13">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <Grid>
-                        <TextBlock x:Name="NoSelection" Text="Выберите карточку сборки." Style="{StaticResource Hint}"/>
+                        <TextBlock x:Name="NoSelection" Text="{loc:Loc &quot;Выберите карточку сборки.&quot;}" Style="{StaticResource Hint}"/>
                         <StackPanel x:Name="Details" Visibility="Collapsed">
                             <Border x:Name="DetailArtwork" Style="{StaticResource TileArt}" Height="64" Margin="0,0,0,10">
                                 <Grid>
@@ -335,21 +335,21 @@
                             <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource Mint}" TextWrapping="Wrap" Margin="0,5,0,12"/>
                             <TextBlock Text="{Binding GroupDetails}" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,7"/>
                             <Button x:Name="PrimaryAction" Style="{StaticResource ProfileAction}" Background="{DynamicResource Mint}"
-                                    Foreground="{DynamicResource DarkInk}" FontWeight="SemiBold" Content="Запустить" Click="Run"/>
+                                    Foreground="{DynamicResource DarkInk}" FontWeight="SemiBold" Content="{loc:Loc &quot;Запустить&quot;}" Click="Run"/>
                             <Button x:Name="InstallAction" Style="{StaticResource ProfileAction}" Background="{DynamicResource Mint}"
                                     Foreground="{DynamicResource DarkInk}" FontWeight="SemiBold" Content="{Binding ActionText}" Click="Install"/>
-                            <Button x:Name="StopAction" Style="{StaticResource ProfileAction}" Content="Остановить" Click="Stop" IsEnabled="False"/>
-                            <Button Style="{StaticResource ProfileAction}" Content="Изменить…" Click="EditProfile"/>
-                            <Button Style="{StaticResource ProfileAction}" Content="Изменить группу…" Click="EditGroup"/>
+                            <Button x:Name="StopAction" Style="{StaticResource ProfileAction}" Content="{loc:Loc &quot;Остановить&quot;}" Click="Stop" IsEnabled="False"/>
+                            <Button Style="{StaticResource ProfileAction}" Content="{loc:Loc &quot;Изменить…&quot;}" Click="EditProfile"/>
+                            <Button Style="{StaticResource ProfileAction}" Content="{loc:Loc &quot;Изменить группу…&quot;}" Click="EditGroup"/>
                             <Button x:Name="PinAction" Style="{StaticResource ProfileAction}" Content="{Binding PinActionText}" Click="Pin"/>
-                            <Button x:Name="UpdatePackAction" Style="{StaticResource ProfileAction}" Content="Обновить сборку…" Click="UpdatePack"/>
-                            <Button x:Name="RestoreBackupAction" Style="{StaticResource ProfileAction}" Content="Восстановить копию…" Click="RestoreBackup"/>
+                            <Button x:Name="UpdatePackAction" Style="{StaticResource ProfileAction}" Content="{loc:Loc &quot;Обновить сборку…&quot;}" Click="UpdatePack"/>
+                            <Button x:Name="RestoreBackupAction" Style="{StaticResource ProfileAction}" Content="{loc:Loc &quot;Восстановить копию…&quot;}" Click="RestoreBackup"/>
                             <Button Style="{StaticResource ProfileAction}" Content="{Binding FolderActionText}" Click="OpenFolder"/>
-                            <Button x:Name="ExportAction" Style="{StaticResource ProfileAction}" Content="Экспортировать в ZIP…" Click="Export"/>
-                            <Button x:Name="CopyAction" Style="{StaticResource ProfileAction}" Content="Копировать сборку" Click="Copy"/>
-                            <Button x:Name="DeleteAction" Style="{StaticResource ProfileAction}" Content="Удалить в корзину…" Click="Delete"/>
-                            <Button Style="{StaticResource ProfileAction}" Content="Создать ярлык…" Click="CreateShortcut"/>
-                            <Button x:Name="RepairAction" Style="{StaticResource ProfileAction}" Content="Проверить файлы" Click="Repair" Visibility="Collapsed"/>
+                            <Button x:Name="ExportAction" Style="{StaticResource ProfileAction}" Content="{loc:Loc &quot;Экспортировать в ZIP…&quot;}" Click="Export"/>
+                            <Button x:Name="CopyAction" Style="{StaticResource ProfileAction}" Content="{loc:Loc &quot;Копировать сборку&quot;}" Click="Copy"/>
+                            <Button x:Name="DeleteAction" Style="{StaticResource ProfileAction}" Content="{loc:Loc &quot;Удалить в корзину…&quot;}" Click="Delete"/>
+                            <Button Style="{StaticResource ProfileAction}" Content="{loc:Loc &quot;Создать ярлык…&quot;}" Click="CreateShortcut"/>
+                            <Button x:Name="RepairAction" Style="{StaticResource ProfileAction}" Content="{loc:Loc &quot;Проверить файлы&quot;}" Click="Repair" Visibility="Collapsed"/>
                             <TextBlock x:Name="DetailStatus" Style="{StaticResource Hint}" Margin="0,9,0,0"
                                        Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
                         </StackPanel>

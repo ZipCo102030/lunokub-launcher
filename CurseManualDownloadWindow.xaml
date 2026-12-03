@@ -1,26 +1,26 @@
 <Window x:Class="Lunokub.CurseManualDownloadWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Загрузка мода · Lunokub" Width="560" SizeToContent="Height" ResizeMode="NoResize"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="clr-namespace:Lunokub"
+        Title="{loc:Loc &quot;Загрузка мода · Lunokub&quot;}" Width="560" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="Segoe UI" FontSize="14"
         Background="{DynamicResource Background}" Foreground="{DynamicResource Ink}">
     <StackPanel Margin="22">
-        <TextBlock Text="Скачайте файл через CurseForge" FontSize="19" FontWeight="SemiBold"/>
+        <TextBlock Text="{loc:Loc &quot;Скачайте файл через CurseForge&quot;}" FontSize="19" FontWeight="SemiBold"/>
         <TextBlock x:Name="FileName" TextWrapping="Wrap" Foreground="{DynamicResource Mint}" Margin="0,8,0,8"/>
-        <TextBlock Text="После загрузки Lunokub сам найдёт и проверит файл и продолжит установку."
+        <TextBlock Text="{loc:Loc &quot;После загрузки Lunokub сам найдёт и проверит файл и продолжит установку.&quot;}"
                    TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,0,0,8"/>
         <DockPanel Margin="0,0,0,12" LastChildFill="True">
-            <Button DockPanel.Dock="Right" Content="Сменить папку…" Style="{StaticResource Button}" Padding="8,4"
+            <Button DockPanel.Dock="Right" Content="{loc:Loc &quot;Сменить папку…&quot;}" Style="{StaticResource Button}" Padding="8,4"
                     Margin="8,0,0,0" Click="ChooseDownloadsFolder"/>
             <TextBlock x:Name="DownloadsLocation" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}"
                        FontSize="13" VerticalAlignment="Center"/>
         </DockPanel>
-        <TextBlock x:Name="Feedback" Text="Ожидаем файл…" TextWrapping="Wrap"
+        <TextBlock x:Name="Feedback" Text="{loc:Loc &quot;Ожидаем файл…&quot;}" TextWrapping="Wrap"
                    AutomationProperties.LiveSetting="Polite" Margin="0,0,0,12"/>
         <WrapPanel HorizontalAlignment="Right">
-            <Button Content="Отмена" Style="{StaticResource Button}" IsCancel="True" Margin="0,0,8,0"/>
-            <Button Content="Указать файл…" Style="{StaticResource Button}" Click="ChooseFile" Margin="0,0,8,0"/>
-            <Button x:Name="OpenButton" Content="Перейти к скачиванию ↗" Style="{StaticResource Button}"
+            <Button Content="{loc:Loc &quot;Отмена&quot;}" Style="{StaticResource Button}" IsCancel="True" Margin="0,0,8,0"/>
+            <Button Content="{loc:Loc &quot;Указать файл…&quot;}" Style="{StaticResource Button}" Click="ChooseFile" Margin="0,0,8,0"/>
+            <Button x:Name="OpenButton" Content="{loc:Loc &quot;Перейти к скачиванию ↗&quot;}" Style="{StaticResource Button}"
                     Background="{DynamicResource Mint}" Foreground="{DynamicResource DarkInk}" Click="OpenPage"/>
         </WrapPanel>
     </StackPanel>

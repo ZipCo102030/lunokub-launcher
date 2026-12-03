@@ -1,0 +1,65 @@
+name: Publish Windows installer package
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag (for example, v0.1.2)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - name: Download and verify the release installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version="${RELEASE_TAG#v}"
+          installer="Lunokub-Setup-$version-Windows-x64.exe"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "$installer" --pattern "$installer.sha256"
+          [[ "$(wc -l < "$installer.sha256")" -eq 1 ]]
+          checksum="$(awk '{print $1}' "$installer.sha256")"
+          [[ "$checksum" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  %s\n' "$checksum" "$installer" | sha256sum --check
+          printf 'INSTALLER=%s\nVERSION=%s\n' "$installer" "$version" >> "$GITHUB_ENV"
+
+      - name: Pack and publish the verified installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > Installer.csproj <<'EOF'
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <TargetFramework>net8.0</TargetFramework>
+              <PackageId>Lunokub.Windows.Installer</PackageId>
+              <Authors>Lunokub</Authors>
+              <Description>Lunokub installer for Windows x64.</Description>
+              <IncludeBuildOutput>false</IncludeBuildOutput>
+              <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+              <NoWarn>$(NoWarn);NU5128</NoWarn>
+              <EnableDefaultItems>false</EnableDefaultItems>
+            </PropertyGroup>
+            <ItemGroup>
+              <None Include="$(InstallerFile);$(InstallerFile).sha256" Pack="true" PackagePath="tools/" />
+            </ItemGroup>
+          </Project>
+          EOF
+          repo_url="https://github.com/$GITHUB_REPOSITORY"
+          dotnet pack Installer.csproj -o packages -p:NuGetAudit=false -p:PackageVersion="$VERSION" \
+            -p:RepositoryUrl="$repo_url" -p:PackageProjectUrl="$repo_url" -p:InstallerFile="$INSTALLER"
+          dotnet nuget push "packages/Lunokub.Windows.Installer.$VERSION.nupkg" \
+            --source "https://nuget.pkg.github.com/${GITHUB_REPOSITORY_OWNER,,}/index.json" \
+            --api-key "$GH_TOKEN" --skip-duplicate

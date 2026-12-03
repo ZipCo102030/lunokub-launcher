@@ -22,22 +22,22 @@ internal sealed class LibraryTile(GameProfile profile, LibraryStatus status, boo
     public bool CanInstall { get; } = canInstall;
     public event PropertyChangedEventHandler? PropertyChanged;
     public Geometry? InstallRing { get; private set; }
-    public string PinActionText => Profile.IsPinned ? "Открепить сборку" : "Закрепить сборку";
+    public string PinActionText => LauncherLanguage.Text(Profile.IsPinned ? "Открепить сборку" : "Закрепить сборку");
     public bool IsArchive => Profile.Pack is not null;
     public bool IsPending => Status == LibraryStatus.Pending;
     public string ArtworkText => Profile.Pack?.Provider.ToString() ?? Profile.MinecraftVersion;
-    public string StatusText => installationStage ?? (Status switch
+    public string StatusText => LauncherLanguage.Text(installationStage ?? (Status switch
     {
         LibraryStatus.Installed => "Установлено",
         LibraryStatus.Archive => "Архив скачан",
         LibraryStatus.MissingArchive => "Архив отсутствует",
         LibraryStatus.FilesReady => "Файлы сборки готовы",
         _ => "Не установлено"
-    });
-    public string ActionText => Status == LibraryStatus.Installed ? "Запустить"
-        : Status == LibraryStatus.Archive ? "Установить из архива" : "Установить";
-    public string FolderActionText => IsArchive ? "Папка архива" : "Папка игры";
-    public string GroupDetails => string.IsNullOrWhiteSpace(Profile.Group) ? "" : $"Группа · {Profile.Group}";
+    }));
+    public string ActionText => LauncherLanguage.Text(Status == LibraryStatus.Installed ? "Запустить"
+        : Status == LibraryStatus.Archive ? "Установить из архива" : "Установить");
+    public string FolderActionText => LauncherLanguage.Text(IsArchive ? "Папка архива" : "Папка игры");
+    public string GroupDetails => string.IsNullOrWhiteSpace(Profile.Group) ? "" : $"{LauncherLanguage.Text("Группа")} · {Profile.Group}";
     public string GroupName => Profile.Group?.Trim() ?? "";
     public string LibraryGroup => Profile.IsPinned ? PinnedGroup : GroupName;
     public Uri? Icon => CatalogArtwork.SafeUri(Profile.IconUrl);
@@ -218,7 +218,12 @@ public partial class LibraryView : UserControl
     {
         if (sender is Expander { DataContext: CollectionViewGroup { Name: string name } } group)
         {
-            group.Header = name switch { LibraryTile.PinnedGroup => "Закреплённые", "" => "Без группы", _ => name };
+            group.Header = name switch
+            {
+                LibraryTile.PinnedGroup => LauncherLanguage.Text("Закреплённые"),
+                "" => LauncherLanguage.Text("Без группы"),
+                _ => name
+            };
             group.IsExpanded = !collapsedGroups.Contains(name);
         }
     }

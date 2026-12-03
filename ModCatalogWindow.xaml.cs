@@ -16,7 +16,10 @@ namespace Lunokub;
 
 public partial class ModCatalogWindow : Window
 {
-    private sealed record SortOption(PackSort Value, string Label);
+    private sealed record SortOption(PackSort Value, string SourceLabel)
+    {
+        public string Label => LauncherLanguage.Text(SourceLabel);
+    }
     private static readonly HttpClient Downloads = new(new HttpClientHandler { AllowAutoRedirect = false });
     private readonly GameProfile profile;
     private readonly ProfileFiles files;
@@ -51,7 +54,7 @@ public partial class ModCatalogWindow : Window
         };
         InitializeComponent();
         Heading.Text = kind switch { ProfileFileKind.Mods => "Моды", ProfileFileKind.Resources => "Ресурспаки", _ => "Шейдеры" };
-        InstallButton.Content = "Установить";
+        InstallButton.Content = LauncherLanguage.Text("Установить");
         ProfileInfo.Text = $"{profile.Name} · {profile.Summary}";
         ProviderPicker.ItemsSource = new[] { PackProvider.Modrinth, PackProvider.CurseForge };
         ProviderPicker.SelectedIndex = 0;
@@ -164,7 +167,7 @@ public partial class ModCatalogWindow : Window
         Results.IsEnabled = Query.IsEnabled = SearchButton.IsEnabled = ProviderPicker.IsEnabled =
             SortPicker.IsEnabled = ReleasePicker.IsEnabled = false;
         InstallButton.IsEnabled = MoreButton.IsEnabled = false;
-        CancelButton.Content = "Отменить";
+        CancelButton.Content = LauncherLanguage.Text("Отменить");
         TransferPanel.Visibility = Visibility.Visible;
         RenderTransfer(transfer);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
@@ -201,7 +204,7 @@ public partial class ModCatalogWindow : Window
             installing = false;
             active = null;
             Results.IsEnabled = Query.IsEnabled = SearchButton.IsEnabled = ProviderPicker.IsEnabled = SortPicker.IsEnabled = ReleasePicker.IsEnabled = true;
-            CancelButton.Content = "Закрыть";
+            CancelButton.Content = LauncherLanguage.Text("Закрыть");
             UpdateAction();
         }
     }
@@ -273,7 +276,7 @@ public partial class ModCatalogWindow : Window
         var release = ReleasePicker.SelectedItem as ContentRelease;
         bool selected = project is not null && release is not null;
         bool alreadyInstalled = project is not null && release is not null && installed.Contains((Provider, project.Id, release.Id));
-        InstallButton.Content = alreadyInstalled ? "Установлено" : "Установить";
+        InstallButton.Content = LauncherLanguage.Text(alreadyInstalled ? "Установлено" : "Установить");
         InstallButton.IsEnabled = active is null && activeVersions is null && selected && !alreadyInstalled;
         MoreButton.IsEnabled = active is null && nextOffset is not null;
     }

@@ -46,7 +46,7 @@ internal static class LauncherAppearance
     ];
 
     internal static bool IsLight(LauncherTheme theme) => theme is LauncherTheme.Light or LauncherTheme.Sakura or LauncherTheme.Meadow;
-    internal static string ThemeName(LauncherTheme theme) => theme switch
+    internal static string ThemeName(LauncherTheme theme) => LauncherLanguage.Text(theme switch
     {
         LauncherTheme.Light => "Светлая",
         LauncherTheme.Sakura => "Сакура",
@@ -54,7 +54,7 @@ internal static class LauncherAppearance
         LauncherTheme.Sunset => "Янтарный закат",
         LauncherTheme.End => "Край",
         _ => "Лунная ночь"
-    };
+    });
 
     private static LauncherTheme? applied;
     private static bool animations = true;

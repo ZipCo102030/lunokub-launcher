@@ -62,6 +62,7 @@ public partial class MainWindow : Window
     {
         this.settingsStore = settingsStore;
         settings = settingsStore.Load(out string? warning);
+        LauncherLanguage.Current = settings.Language;
         LauncherAppearance.Apply(settings);
         library = new ProfileLibrary(settings.ProfilesFolder);
         gameCache = Path.Combine(settingsStore.DataDirectory, "minecraft-cache");
@@ -185,7 +186,7 @@ public partial class MainWindow : Window
 
     private static void AddMenuAction(ContextMenu menu, string caption, Action action)
     {
-        var item = new MenuItem { Header = caption };
+        var item = new MenuItem { Header = LauncherLanguage.Text(caption) };
         item.Click += (_, _) =>
         {
             menu.IsOpen = false;
@@ -334,7 +335,7 @@ public partial class MainWindow : Window
 
         AddAccountChoice(null, "Без аккаунта · Player");
         AccountsMenu.Items.Add(new Separator());
-        var manage = new MenuItem { Header = "Управление учётными записями…" };
+        var manage = new MenuItem { Header = LauncherLanguage.Text("Управление учётными записями…") };
         manage.Click += (_, _) =>
         {
             AccountsMenu.IsOpen = false;
@@ -370,7 +371,8 @@ public partial class MainWindow : Window
 
     private void UpdateAccountButton()
     {
-        AccountLabel.Text = settings.DefaultPlayer is string player ? $"{player} · локальный" : "Учётные записи";
+        AccountLabel.Text = settings.DefaultPlayer is string player
+            ? $"{player} · {LauncherLanguage.Text("локальный")}" : LauncherLanguage.Text("Учётные записи");
         AutomationProperties.SetName(AccountButton, AccountLabel.Text);
         AccountButton.ToolTip = $"Ник для запуска · {LocalNickname}";
     }
@@ -719,7 +721,7 @@ public partial class MainWindow : Window
         if (manual is not null)
         {
             manualCurseFile = manual;
-            DiagnosisButton.Content = "Указать файл…";
+            DiagnosisButton.Content = LauncherLanguage.Text("Указать файл…");
             DiagnosisButton.Visibility = Visibility.Visible;
         }
         WriteJournal(failure ?? success);
@@ -812,7 +814,7 @@ public partial class MainWindow : Window
     {
         long liveSeconds = (long)(sessionClock?.Elapsed.TotalSeconds ?? 0);
         decimal total = profiles.Sum(profile => (decimal)Math.Max(0, profile.PlaySeconds)) + liveSeconds;
-        TotalPlaytime.Text = $"Общее время · {FormatPlaytime((long)Math.Min(total, long.MaxValue))}";
+        TotalPlaytime.Text = $"{LauncherLanguage.Text("Общее время")} · {FormatPlaytime((long)Math.Min(total, long.MaxValue))}";
         var selected = LibraryPage.SelectedProfile;
         ProfilePlaytime.Visibility = selected is null ? Visibility.Collapsed : Visibility.Visible;
         if (selected is null)
@@ -821,7 +823,7 @@ public partial class MainWindow : Window
         string last = selected.LastPlayed is DateTimeOffset launch ? launch.ToLocalTime().ToString("dd.MM.yyyy HH:mm") : "ещё не запускали";
         long session = selected.Id == runningProfileId ? liveSeconds : selected.LastSessionSeconds;
         decimal profileTotal = Math.Max(0, selected.PlaySeconds) + (selected.Id == runningProfileId ? (decimal)liveSeconds : 0);
-        ProfilePlaytime.Text = $"Последний запуск · {last}  |  Сессия · {FormatPlaytime(session)}  |  В сборке · {FormatPlaytime((long)Math.Min(profileTotal, long.MaxValue))}";
+        ProfilePlaytime.Text = $"{LauncherLanguage.Text("Последний запуск")} · {last}  |  {LauncherLanguage.Text("Сессия")} · {FormatPlaytime(session)}  |  {LauncherLanguage.Text("В сборке")} · {FormatPlaytime((long)Math.Min(profileTotal, long.MaxValue))}";
         int memory = (selected.Overrides?.Apply(settings) ?? settings).MaxMemoryMiB;
         ProfilePlaytime.Text += $"  |  RAM · {memory} МиБ";
         if (selected.RecommendedMemoryMiB is int recommended)
@@ -1144,7 +1146,7 @@ public partial class MainWindow : Window
     {
         manualCurseFile = null;
         DiagnosisButton.Visibility = Visibility.Collapsed;
-        Status.Text = message;
+        Status.Text = LauncherLanguage.Text(message);
         StatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, warning ? "Warning" : "Mint");
         (UIElementAutomationPeer.FromElement(Status) ?? UIElementAutomationPeer.CreatePeerForElement(Status))
             ?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);

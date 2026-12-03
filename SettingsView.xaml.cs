@@ -29,6 +29,7 @@ public partial class SettingsView : UserControl
             AccountsSection, LanguageSection, ServicesSection, ToolsSection, ProxySection];
         ProxyPicker.ItemsSource = new[] { "Как в Windows", "Без прокси", "HTTP", "SOCKS5" };
         ThemePicker.ItemsSource = Enum.GetValues<LauncherTheme>().Select(theme => new ThemeOption(theme, LauncherAppearance.ThemeName(theme))).ToArray();
+        LanguagePicker.ItemsSource = LauncherLanguage.Options;
         AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler(ClearSaveStatus));
         AddHandler(ToggleButton.CheckedEvent, new RoutedEventHandler(ClearSaveStatus));
         AddHandler(ToggleButton.UncheckedEvent, new RoutedEventHandler(ClearSaveStatus));
@@ -59,6 +60,7 @@ public partial class SettingsView : UserControl
         JavaPath.Text = settings.JavaPath;
         MaxMemory.Text = settings.MaxMemoryMiB.ToString(CultureInfo.InvariantCulture);
         UseSystemFormats.IsChecked = settings.UseSystemFormats;
+        LanguagePicker.SelectedItem = LauncherLanguage.Options.First(option => option.Code == settings.Language);
         MetadataUrl.Text = settings.MetadataUrl;
         ResourcesUrl.Text = settings.ResourcesUrl;
         ProxyHost.Text = settings.ProxyHost;
@@ -303,6 +305,7 @@ public partial class SettingsView : UserControl
                 JavaPath = java,
                 MaxMemoryMiB = memory,
                 UseSystemFormats = UseSystemFormats.IsChecked == true,
+                Language = (LanguagePicker.SelectedItem as LanguageOption)?.Code ?? "ru",
                 MetadataUrl = metadata,
                 ResourcesUrl = resources,
                 Proxy = proxyMode,
@@ -310,7 +313,9 @@ public partial class SettingsView : UserControl
                 ProxyPort = proxyPort
             });
             SaveStatus.Text = "";
-            SavedNotice.Show("Настройки сохранены");
+            string selectedLanguage = (LanguagePicker.SelectedItem as LanguageOption)?.Code ?? "ru";
+            SavedNotice.Show(LauncherLanguage.Text(selectedLanguage == LauncherLanguage.Current
+                ? "Настройки сохранены" : "Язык изменится после перезапуска Lunokub."));
         }
         catch (FormatException error)
         {

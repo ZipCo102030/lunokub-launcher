@@ -30,6 +30,7 @@ internal sealed record LauncherSettings
     public string[] LocalPlayers { get; init; } = [];
     public string? DefaultPlayer { get; init; }
     public bool UseSystemFormats { get; init; }
+    public string Language { get; init; } = "ru";
     public string MetadataUrl { get; init; } = "";
     public string ResourcesUrl { get; init; } = "";
     public ProxyMode Proxy { get; init; }
@@ -85,6 +86,7 @@ internal sealed class SettingsStore(string filePath)
                     LocalPlayers = players,
                     DefaultPlayer = players.FirstOrDefault(name => name.Equals(saved.DefaultPlayer, StringComparison.OrdinalIgnoreCase)),
                     Theme = Enum.IsDefined(saved.Theme) ? saved.Theme : LauncherTheme.Dark,
+                    Language = LauncherLanguage.Normalize(saved.Language),
                     WallpaperPath = Path.IsPathFullyQualified(saved.WallpaperPath ?? "") ? saved.WallpaperPath : null,
                     MetadataUrl = saved.MetadataUrl ?? "",
                     ResourcesUrl = saved.ResourcesUrl ?? "",

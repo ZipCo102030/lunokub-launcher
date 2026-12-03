@@ -1,0 +1,333 @@
+Добавить экземпляр|Add instance|Añadir instancia|Adicionar instância|Ajouter une instance|Instanz hinzufügen|添加实例|インスタンスを追加|인스턴스 추가|Örnek ekle
+Библиотека|Library|Biblioteca|Biblioteca|Bibliothèque|Bibliothek|资料库|ライブラリ|라이브러리|Kitaplık
+Библиотека сборок|Instance library|Biblioteca de instancias|Biblioteca de instâncias|Bibliothèque d’instances|Instanzbibliothek|实例库|インスタンス一覧|인스턴스 라이브러리|Örnek kitaplığı
+Папки|Folders|Carpetas|Pastas|Dossiers|Ordner|文件夹|フォルダー|폴더|Klasörler
+Папки ˅|Folders ˅|Carpetas ˅|Pastas ˅|Dossiers ˅|Ordner ˅|文件夹 ˅|フォルダー ˅|폴더 ˅|Klasörler ˅
+Справка|Help|Ayuda|Ajuda|Aide|Hilfe|帮助|ヘルプ|도움말|Yardım
+Справка ˅|Help ˅|Ayuda ˅|Ajuda ˅|Aide ˅|Hilfe ˅|帮助 ˅|ヘルプ ˅|도움말 ˅|Yardım ˅
+Параметры|Settings|Ajustes|Configurações|Paramètres|Einstellungen|设置|設定|설정|Ayarlar
+Параметры · Lunokub|Settings · Lunokub|Ajustes · Lunokub|Configurações · Lunokub|Paramètres · Lunokub|Einstellungen · Lunokub|设置 · Lunokub|設定 · Lunokub|설정 · Lunokub|Ayarlar · Lunokub
+Язык|Language|Idioma|Idioma|Langue|Sprache|语言|言語|언어|Dil
+Язык интерфейса|Interface language|Idioma de la interfaz|Idioma da interface|Langue de l’interface|Oberflächensprache|界面语言|表示言語|인터페이스 언어|Arayüz dili
+Язык изменится после перезапуска Lunokub.|Restart Lunokub to change the language.|Reinicia Lunokub para cambiar el idioma.|Reinicie o Lunokub para alterar o idioma.|Redémarrez Lunokub pour changer de langue.|Starte Lunokub neu, um die Sprache zu ändern.|重启 Lunokub 以更改语言。|言語を変更するには Lunokub を再起動してください。|언어를 변경하려면 Lunokub을 다시 시작하세요.|Dili değiştirmek için Lunokub’u yeniden başlatın.
+Общие|General|General|Geral|Général|Allgemein|常规|一般|일반|Genel
+Оформление|Appearance|Apariencia|Aparência|Apparence|Darstellung|外观|外観|모양|Görünüm
+Учётные записи|Accounts|Cuentas|Contas|Comptes|Konten|账户|アカウント|계정|Hesaplar
+Службы|Services|Servicios|Serviços|Services|Dienste|服务|サービス|서비스|Hizmetler
+Инструменты|Tools|Herramientas|Ferramentas|Outils|Werkzeuge|工具|ツール|도구|Araçlar
+Прокси-сервер|Proxy server|Servidor proxy|Servidor proxy|Serveur proxy|Proxyserver|代理服务器|プロキシサーバー|프록시 서버|Proxy sunucusu
+Развернуть|Maximize|Maximizar|Maximizar|Agrandir|Maximieren|最大化|最大化|최대화|Büyüt
+Свернуть|Minimize|Minimizar|Minimizar|Réduire|Minimieren|最小化|最小化|최소화|Simge durumuna küçült
+Закрыть|Close|Cerrar|Fechar|Fermer|Schließen|关闭|閉じる|닫기|Kapat
+Обновить|Refresh|Actualizar|Atualizar|Actualiser|Aktualisieren|刷新|更新|새로 고침|Yenile
+Установить|Install|Instalar|Instalar|Installer|Installieren|安装|インストール|설치|Yükle
+Запустить|Play|Jugar|Jogar|Jouer|Spielen|启动|プレイ|실행|Oyna
+Остановить|Stop|Detener|Parar|Arrêter|Anhalten|停止|停止|중지|Durdur
+Сохранить|Save|Guardar|Salvar|Enregistrer|Speichern|保存|保存|저장|Kaydet
+Отменить|Cancel|Cancelar|Cancelar|Annuler|Abbrechen|取消|キャンセル|취소|İptal
+Отмена|Cancel|Cancelar|Cancelar|Annuler|Abbrechen|取消|キャンセル|취소|İptal
+Настройки сохранены|Settings saved|Ajustes guardados|Configurações salvas|Paramètres enregistrés|Einstellungen gespeichert|设置已保存|設定を保存しました|설정을 저장했습니다|Ayarlar kaydedildi
+Версия|Version|Versión|Versão|Version|Version|版本|バージョン|버전|Sürüm
+Версия файла|File version|Versión del archivo|Versão do arquivo|Version du fichier|Dateiversion|文件版本|ファイルのバージョン|파일 버전|Dosya sürümü
+Версии Minecraft|Minecraft versions|Versiones de Minecraft|Versões do Minecraft|Versions de Minecraft|Minecraft-Versionen|Minecraft 版本|Minecraft のバージョン|Minecraft 버전|Minecraft sürümleri
+Версия Minecraft|Minecraft version|Versión de Minecraft|Versão do Minecraft|Version de Minecraft|Minecraft-Version|Minecraft 版本|Minecraft のバージョン|Minecraft 버전|Minecraft sürümü
+Загрузчик модов|Mod loader|Cargador de mods|Carregador de mods|Chargeur de mods|Mod-Loader|模组加载器|MOD ローダー|모드 로더|Mod yükleyicisi
+Загрузчик|Loader|Cargador|Carregador|Chargeur|Loader|加载器|ローダー|로더|Yükleyici
+Версии загрузчика|Loader versions|Versiones del cargador|Versões do carregador|Versions du chargeur|Loader-Versionen|加载器版本|ローダーのバージョン|로더 버전|Yükleyici sürümleri
+Без группы|Ungrouped|Sin grupo|Sem grupo|Sans groupe|Ohne Gruppe|未分组|グループなし|그룹 없음|Grupsuz
+Недавно|Recent|Recientes|Recentes|Récents|Zuletzt|最近|最近|최근|Son kullanılanlar
+Закреплённые|Pinned|Fijadas|Fixadas|Épinglées|Angeheftet|已固定|ピン留め|고정됨|Sabitlenenler
+Закреплено|Pinned|Fijado|Fixado|Épinglé|Angeheftet|已固定|ピン留め済み|고정됨|Sabitlendi
+Путь к архиву|Archive path|Ruta del archivo|Caminho do arquivo|Chemin de l’archive|Archivpfad|压缩包路径|アーカイブのパス|압축 파일 경로|Arşiv yolu
+Миры|Worlds|Mundos|Mundos|Mondes|Welten|世界|ワールド|월드|Dünyalar
+Моды|Mods|Mods|Mods|Mods|Mods|模组|MOD|모드|Modlar
+Ресурспаки|Resource packs|Paquetes de recursos|Pacotes de recursos|Packs de ressources|Ressourcenpakete|资源包|リソースパック|리소스 팩|Kaynak paketleri
+Шейдеры|Shaders|Shaders|Shaders|Shaders|Shader|光影|シェーダー|셰이더|Gölgelendiriciler
+Журналы|Logs|Registros|Logs|Journaux|Protokolle|日志|ログ|로그|Günlükler
+Снимки|Screenshots|Capturas|Capturas de tela|Captures d’écran|Screenshots|截图|スクリーンショット|스크린샷|Ekran görüntüleri
+Импорт|Import|Importar|Importar|Importer|Importieren|导入|インポート|가져오기|İçe aktar
+Импорт FTB App|FTB App import|Importar de FTB App|Importar do FTB App|Importer depuis FTB App|FTB-App-Import|从 FTB App 导入|FTB App からインポート|FTB App에서 가져오기|FTB App’ten içe aktar
+Тип версии|Version type|Tipo de versión|Tipo de versão|Type de version|Versionstyp|版本类型|バージョンの種類|버전 유형|Sürüm türü
+Релизы|Releases|Versiones estables|Versões estáveis|Versions stables|Stabile Versionen|正式版|正式版|정식 버전|Kararlı sürümler
+Снапшоты|Snapshots|Snapshots|Snapshots|Snapshots|Snapshots|快照版|スナップショット|스냅샷|Anlık sürümler
+Беты|Betas|Betas|Betas|Bêtas|Betas|测试版|ベータ版|베타|Betalar
+Альфы|Alphas|Alfas|Alfas|Alphas|Alphas|预览版|アルファ版|알파|Alfalar
+Другие|Other|Otras|Outras|Autres|Andere|其他|その他|기타|Diğer
+Источник|Source|Fuente|Fonte|Source|Quelle|来源|ソース|출처|Kaynak
+Тематика|Category|Categoría|Categoria|Catégorie|Kategorie|类别|カテゴリ|카테고리|Kategori
+Сортировка|Sort by|Ordenar por|Ordenar por|Trier par|Sortieren nach|排序|並べ替え|정렬 기준|Sırala
+Найти|Search|Buscar|Buscar|Rechercher|Suchen|搜索|検索|검색|Ara
+Найти сборки|Find modpacks|Buscar modpacks|Buscar modpacks|Rechercher des modpacks|Modpacks suchen|搜索整合包|MOD パックを検索|모드팩 검색|Mod paketlerini ara
+Загрузить ещё|Load more|Ver más|Carregar mais|Afficher plus|Mehr laden|加载更多|さらに読み込む|더 보기|Daha fazla yükle
+Изменить…|Edit…|Editar…|Editar…|Modifier…|Bearbeiten…|编辑…|編集…|편집…|Düzenle…
+Изменить группу…|Change group…|Cambiar grupo…|Alterar grupo…|Changer de groupe…|Gruppe ändern…|更改分组…|グループを変更…|그룹 변경…|Grubu değiştir…
+Папка игры|Game folder|Carpeta del juego|Pasta do jogo|Dossier du jeu|Spielordner|游戏文件夹|ゲームフォルダー|게임 폴더|Oyun klasörü
+Папка профилей|Profiles folder|Carpeta de perfiles|Pasta de perfis|Dossier des profils|Profilordner|配置文件夹|プロファイルフォルダー|프로필 폴더|Profil klasörü
+Открыть папку|Open folder|Abrir carpeta|Abrir pasta|Ouvrir le dossier|Ordner öffnen|打开文件夹|フォルダーを開く|폴더 열기|Klasörü aç
+Выбрать папку|Choose folder|Elegir carpeta|Escolher pasta|Choisir un dossier|Ordner auswählen|选择文件夹|フォルダーを選択|폴더 선택|Klasör seç
+Выбрать файл|Choose file|Elegir archivo|Escolher arquivo|Choisir un fichier|Datei auswählen|选择文件|ファイルを選択|파일 선택|Dosya seç
+Обзор…|Browse…|Examinar…|Procurar…|Parcourir…|Durchsuchen…|浏览…|参照…|찾아보기…|Göz at…
+Журнал запуска|Launch log|Registro de inicio|Log de inicialização|Journal de lancement|Startprotokoll|启动日志|起動ログ|실행 로그|Başlatma günlüğü
+Группа|Group|Grupo|Grupo|Groupe|Gruppe|分组|グループ|그룹|Grup
+Имя|Name|Nombre|Nome|Nom|Name|名称|名前|이름|Ad
+Название|Name|Nombre|Nome|Nom|Name|名称|名前|이름|Ad
+Название профиля|Profile name|Nombre del perfil|Nome do perfil|Nom du profil|Profilname|配置名称|プロファイル名|프로필 이름|Profil adı
+Тип|Type|Tipo|Tipo|Type|Typ|类型|種類|유형|Tür
+Выпущена|Released|Publicación|Lançamento|Publication|Veröffentlicht|发布日期|公開日|출시일|Yayın tarihi
+Каталог · Lunokub|Catalog · Lunokub|Catálogo · Lunokub|Catálogo · Lunokub|Catalogue · Lunokub|Katalog · Lunokub|目录 · Lunokub|カタログ · Lunokub|카탈로그 · Lunokub|Katalog · Lunokub
+Совместимость|Compatibility|Compatibilidad|Compatibilidade|Compatibilité|Kompatibilität|兼容性|互換性|호환성|Uyumluluk
+Поиск|Search|Buscar|Buscar|Rechercher|Suchen|搜索|検索|검색|Ara
+Поиск версии|Search versions|Buscar versiones|Buscar versões|Rechercher une version|Versionen suchen|搜索版本|バージョンを検索|버전 검색|Sürüm ara
+Поиск по названию, версии или группе|Search by name, version or group|Busca por nombre, versión o grupo|Busque por nome, versão ou grupo|Rechercher par nom, version ou groupe|Nach Name, Version oder Gruppe suchen|按名称、版本或分组搜索|名前、バージョン、グループで検索|이름, 버전 또는 그룹으로 검색|Ada, sürüme veya gruba göre ara
+Поиск по файлам|Search files|Buscar archivos|Buscar arquivos|Rechercher des fichiers|Dateien suchen|搜索文件|ファイルを検索|파일 검색|Dosyaları ara
+Очистить поиск|Clear search|Limpiar búsqueda|Limpar busca|Effacer la recherche|Suche löschen|清空搜索|検索をクリア|검색 지우기|Aramayı temizle
+Профиль|Profile|Perfil|Perfil|Profil|Profil|配置|プロファイル|프로필|Profil
+Последняя игра|Last played|Última partida|Último jogo|Dernière partie|Zuletzt gespielt|上次游玩|最後にプレイ|마지막 플레이|Son oynanan
+Продолжить игру|Continue playing|Seguir jugando|Continuar jogando|Reprendre la partie|Weiterspielen|继续游戏|プレイを続ける|계속 플레이|Oynamaya devam et
+Продолжить|Continue|Continuar|Continuar|Continuer|Fortfahren|继续|続ける|계속|Devam et
+Пауза|Pause|Pausar|Pausar|Pause|Pausieren|暂停|一時停止|일시 정지|Duraklat
+Запуск|Launch|Inicio|Inicialização|Lancement|Start|启动|起動|실행|Başlatma
+Установка|Installation|Instalación|Instalação|Installation|Installation|安装|インストール|설치|Kurulum
+Установка сборки|Installing modpack|Instalando modpack|Instalando modpack|Installation du modpack|Modpack-Installation|正在安装整合包|MOD パックをインストール中|모드팩 설치 중|Mod paketi yükleniyor
+Новый экземпляр · Lunokub|New instance · Lunokub|Nueva instancia · Lunokub|Nova instância · Lunokub|Nouvelle instance · Lunokub|Neue Instanz · Lunokub|新建实例 · Lunokub|新規インスタンス · Lunokub|새 인스턴스 · Lunokub|Yeni örnek · Lunokub
+Настройки сборки · Lunokub|Instance settings · Lunokub|Ajustes de instancia · Lunokub|Configurações da instância · Lunokub|Paramètres de l’instance · Lunokub|Instanzeinstellungen · Lunokub|实例设置 · Lunokub|インスタンス設定 · Lunokub|인스턴스 설정 · Lunokub|Örnek ayarları · Lunokub
+Тема лаунчера|Launcher theme|Tema del lanzador|Tema do launcher|Thème du lanceur|Launcher-Design|启动器主题|ランチャーのテーマ|런처 테마|Başlatıcı teması
+Обои библиотеки|Library wallpaper|Fondo de la biblioteca|Papel de parede da biblioteca|Fond de la bibliothèque|Bibliothekshintergrund|资料库壁纸|ライブラリの壁紙|라이브러리 배경|Kitaplık duvar kâğıdı
+Фон темы|Theme background|Fondo del tema|Plano de fundo do tema|Fond du thème|Designhintergrund|主题背景|テーマの背景|테마 배경|Tema arka planı
+Выбрать картинку…|Choose image…|Elegir imagen…|Escolher imagem…|Choisir une image…|Bild auswählen…|选择图片…|画像を選択…|이미지 선택…|Görsel seç…
+Предпросмотр|Preview|Vista previa|Prévia|Aperçu|Vorschau|预览|プレビュー|미리 보기|Önizleme
+Локальный ник|Local username|Nombre de usuario local|Nome de usuário local|Pseudo local|Lokaler Benutzername|本地昵称|ローカルユーザー名|로컬 사용자 이름|Yerel kullanıcı adı
+Локальный игрок|Local player|Jugador local|Jogador local|Joueur local|Lokaler Spieler|本地玩家|ローカルプレイヤー|로컬 플레이어|Yerel oyuncu
+Добавить|Add|Añadir|Adicionar|Ajouter|Hinzufügen|添加|追加|추가|Ekle
++ Добавить|+ Add|+ Añadir|+ Adicionar|+ Ajouter|+ Hinzufügen|+ 添加|+ 追加|+ 추가|+ Ekle
++ Добавить файлы|+ Add files|+ Añadir archivos|+ Adicionar arquivos|+ Ajouter des fichiers|+ Dateien hinzufügen|+ 添加文件|+ ファイルを追加|+ 파일 추가|+ Dosya ekle
++ Добавить экземпляр|+ Add instance|+ Añadir instancia|+ Adicionar instância|+ Ajouter une instance|+ Instanz hinzufügen|+ 添加实例|+ インスタンスを追加|+ 인스턴스 추가|+ Örnek ekle
+Внешность|Appearance|Aspecto|Aparência|Apparence|Aussehen|外观|外見|외형|Görünüm
+Модель рук|Arm model|Modelo de brazos|Modelo dos braços|Modèle de bras|Armmodell|手臂模型|腕のモデル|팔 모델|Kol modeli
+Выбрать скин|Choose skin|Elegir skin|Escolher skin|Choisir un skin|Skin auswählen|选择皮肤|スキンを選択|스킨 선택|Görünüm seç
+Выбрать плащ|Choose cape|Elegir capa|Escolher capa|Choisir une cape|Umhang auswählen|选择披风|マントを選択|망토 선택|Pelerin seç
+Убрать скин|Remove skin|Quitar skin|Remover skin|Retirer le skin|Skin entfernen|移除皮肤|スキンを外す|스킨 제거|Görünümü kaldır
+Убрать плащ|Remove cape|Quitar capa|Remover capa|Retirer la cape|Umhang entfernen|移除披风|マントを外す|망토 제거|Pelerini kaldır
+Убрать|Remove|Quitar|Remover|Retirer|Entfernen|移除|削除|제거|Kaldır
+Копировать|Copy|Copiar|Copiar|Copier|Kopieren|复制|コピー|복사|Kopyala
+Копировать сборку|Copy instance|Copiar instancia|Copiar instância|Copier l’instance|Instanz kopieren|复制实例|インスタンスをコピー|인스턴스 복사|Örneği kopyala
+Дублировать|Duplicate|Duplicar|Duplicar|Dupliquer|Duplizieren|创建副本|複製|복제|Çoğalt
+Удалить в корзину…|Move to Recycle Bin…|Mover a la papelera…|Mover para a lixeira…|Mettre à la corbeille…|In den Papierkorb verschieben…|移到回收站…|ごみ箱に移動…|휴지통으로 이동…|Geri Dönüşüm Kutusu’na taşı…
+Заметки|Notes|Notas|Notas|Notes|Notizen|备注|メモ|메모|Notlar
+Миры и серверы|Worlds and servers|Mundos y servidores|Mundos e servidores|Mondes et serveurs|Welten und Server|世界与服务器|ワールドとサーバー|월드 및 서버|Dünyalar ve sunucular
+Серверы|Servers|Servidores|Servidores|Serveurs|Server|服务器|サーバー|서버|Sunucular
+Окно игры|Game window|Ventana del juego|Janela do jogo|Fenêtre du jeu|Spielfenster|游戏窗口|ゲームウィンドウ|게임 창|Oyun penceresi
+Полноэкранный режим|Fullscreen|Pantalla completa|Tela cheia|Plein écran|Vollbild|全屏|全画面|전체 화면|Tam ekran
+Выбрать Java|Choose Java|Elegir Java|Escolher Java|Choisir Java|Java auswählen|选择 Java|Java を選択|Java 선택|Java seç
+Проверить Java|Check Java|Comprobar Java|Verificar Java|Vérifier Java|Java prüfen|检查 Java|Java を確認|Java 확인|Java’yı denetle
+Лимит памяти|Memory limit|Límite de memoria|Limite de memória|Limite de mémoire|Speicherlimit|内存上限|メモリ上限|메모리 제한|Bellek sınırı
+Путь к Java|Java path|Ruta de Java|Caminho do Java|Chemin de Java|Java-Pfad|Java 路径|Java のパス|Java 경로|Java yolu
+Проверить файлы|Verify files|Verificar archivos|Verificar arquivos|Vérifier les fichiers|Dateien prüfen|验证文件|ファイルを確認|파일 검사|Dosyaları doğrula
+Проверить обновления Lunokub|Check for Lunokub updates|Buscar actualizaciones de Lunokub|Verificar atualizações do Lunokub|Rechercher les mises à jour de Lunokub|Lunokub-Updates suchen|检查 Lunokub 更新|Lunokub の更新を確認|Lunokub 업데이트 확인|Lunokub güncellemelerini denetle
+Экспортировать в ZIP…|Export to ZIP…|Exportar a ZIP…|Exportar para ZIP…|Exporter en ZIP…|Als ZIP exportieren…|导出为 ZIP…|ZIP にエクスポート…|ZIP으로 내보내기…|ZIP olarak dışa aktar…
+Создать ярлык…|Create shortcut…|Crear acceso directo…|Criar atalho…|Créer un raccourci…|Verknüpfung erstellen…|创建快捷方式…|ショートカットを作成…|바로 가기 만들기…|Kısayol oluştur…
+Скачать из каталога|Download from catalog|Descargar del catálogo|Baixar do catálogo|Télécharger depuis le catalogue|Aus dem Katalog herunterladen|从目录下载|カタログからダウンロード|카탈로그에서 다운로드|Katalogdan indir
+Выбранная версия|Selected version|Versión seleccionada|Versão selecionada|Version sélectionnée|Ausgewählte Version|所选版本|選択したバージョン|선택한 버전|Seçilen sürüm
+Версия сборки|Modpack version|Versión del modpack|Versão do modpack|Version du modpack|Modpack-Version|整合包版本|MOD パックのバージョン|모드팩 버전|Mod paketi sürümü
+Установить мод|Install mod|Instalar mod|Instalar mod|Installer le mod|Mod installieren|安装模组|MOD をインストール|모드 설치|Modu yükle
+Установить обновление|Install update|Instalar actualización|Instalar atualização|Installer la mise à jour|Update installieren|安装更新|更新をインストール|업데이트 설치|Güncellemeyi yükle
+Снимков пока нет|No screenshots yet|Aún no hay capturas|Nenhuma captura ainda|Aucune capture d’écran pour le moment|Noch keine Screenshots|暂无截图|スクリーンショットはまだありません|스크린샷이 아직 없습니다|Henüz ekran görüntüsü yok
+Выберите снимок.|Select a screenshot.|Selecciona una captura.|Selecione uma captura de tela.|Sélectionnez une capture d’écran.|Wähle einen Screenshot aus.|请选择截图。|スクリーンショットを選択してください。|스크린샷을 선택하세요.|Bir ekran görüntüsü seçin.
+Тёмная|Dark|Oscuro|Escuro|Sombre|Dunkel|深色|ダーク|어둡게|Koyu
+Светлая|Light|Claro|Claro|Clair|Hell|浅色|ライト|밝게|Açık
+Лунная ночь|Moonlit Night|Noche de luna|Noite de luar|Nuit au clair de lune|Mondnacht|月夜|月夜|달밤|Ay Işığı
+Сакура|Sakura|Sakura|Sakura|Sakura|Sakura|樱花|桜|벚꽃|Sakura
+Закат|Sunset|Atardecer|Pôr do sol|Coucher de soleil|Sonnenuntergang|日落|夕焼け|노을|Gün Batımı
+Все версии|All versions|Todas las versiones|Todas as versões|Toutes les versions|Alle Versionen|所有版本|すべてのバージョン|모든 버전|Tüm sürümler
+Все темы|All categories|Todas las categorías|Todas as categorias|Toutes les catégories|Alle Kategorien|所有类别|すべてのカテゴリ|모든 카테고리|Tüm kategoriler
+Популярные|Popular|Populares|Populares|Populaires|Beliebt|热门|人気順|인기순|Popüler
+Искать моды|Find mods|Buscar mods|Buscar mods|Rechercher des mods|Mods suchen|查找模组|MOD を探す|모드 찾기|Modları ara
+Скачать моды|Download mods|Descargar mods|Baixar mods|Télécharger des mods|Mods herunterladen|下载模组|MOD をダウンロード|모드 다운로드|Modları indir
+Скачать ресурспаки|Download resource packs|Descargar paquetes de recursos|Baixar pacotes de recursos|Télécharger des packs de ressources|Ressourcenpakete herunterladen|下载资源包|リソースパックをダウンロード|리소스 팩 다운로드|Kaynak paketlerini indir
+Скачать шейдеры|Download shaders|Descargar shaders|Baixar shaders|Télécharger des shaders|Shader herunterladen|下载光影|シェーダーをダウンロード|셰이더 다운로드|Gölgelendiricileri indir
+Установить сборку|Install modpack|Instalar modpack|Instalar modpack|Installer le modpack|Modpack installieren|安装整合包|MOD パックをインストール|모드팩 설치|Mod paketini yükle
+Установлено|Installed|Instalado|Instalado|Installé|Installiert|已安装|インストール済み|설치됨|Yüklü
+Готово|Ready|Listo|Pronto|Prêt|Bereit|就绪|準備完了|준비 완료|Hazır
+Пустая библиотека|Empty library|Biblioteca vacía|Biblioteca vazia|Bibliothèque vide|Leere Bibliothek|资料库为空|ライブラリは空です|라이브러리가 비어 있습니다|Kitaplık boş
+3D-предпросмотр персонажа|3D character preview
+Автопоиск проверяет JAVA_HOME, папки установленных JDK и PATH. Вручную можно выбрать java.exe или javaw.exe.|Automatic detection checks JAVA_HOME, installed JDK folders, and PATH. You can also select java.exe or javaw.exe manually.
+Адрес|Address
+Адрес прокси|Proxy address
+Адрес сервера|Server address
+Адрес сервера, например localhost:25565|Server address, for example localhost:25565
+Адреса сохраняются для будущего загрузчика. Пустое поле оставляет стандартный источник.|Addresses are saved for future use. Leave a field blank to keep the default source.
+Аккаунт Microsoft ↗|Microsoft account ↗|Cuenta de Microsoft ↗|Conta Microsoft ↗|Compte Microsoft ↗|Microsoft-Konto ↗|Microsoft 账户 ↗|Microsoft アカウント ↗|Microsoft 계정 ↗|Microsoft hesabı ↗
+Введите номер версии загрузчика|Enter the loader version.
+Введите номер версии Minecraft|Enter the Minecraft version.
+Вернуть стандартные источники|Restore default sources
+Версия обновления|Update version
+Влияет на время в новых записях журнала.|Applies to timestamps on new log entries.
+Восстановить копию…|Restore backup…
+Восстановить свёрнутый лаунчер после выхода из игры|Restore the minimized launcher when Minecraft closes
+Вход Microsoft из Lunokub пока недоступен. Для игры скин и доступные плащи можно менять в официальном профиле.|Microsoft sign-in is pending. You can change your in-game skin and available capes in your official profile.
+Выберите загрузчик модов|Select a mod loader
+Выберите карточку сборки.|Select an instance in the library.
+Выберите папку установленного экземпляра FTB App. Lunokub скопирует миры, моды и настройки игры.|Select an installed FTB App instance folder. Lunokub will copy your worlds, mods, and game settings.
+Выберите существующую группу или введите новую.|Select an existing group or enter a new one.
+Выбранные здесь параметры действуют только для этой сборки.|These settings apply to this instance.
+Высота окна|Window height
+Высота окна игры|Game window height
+Высота, пикс.|Height, px
+Группа появится на карточке и в списке фильтров библиотеки.|The group will appear on the instance card and in the library filters.
+Группа профиля|Profile group
+Диагностика|Diagnostics
+Для тонких рук нужен скин 64×64.|Slim arms require a 64×64 skin.
+Добавить из архива|Add from archive
+Журнал запуска · Lunokub|Launch log · Lunokub
+Загрузка мода · Lunokub|Downloading mod · Lunokub
+Загрузчик модов · Lunokub|Mod loader · Lunokub
+Задать лимит памяти для этой сборки|Set memory limit for this instance
+Задать параметры окна игры|Set game window options
+Задать Java для этой сборки|Set Java for this instance
+Заметки к сборке|Instance notes
+Записи журнала|Log entries
+Запоминать последний профиль|Remember the last profile
+Импорт из FTB App|Import from FTB App
+Имя профиля|Profile name
+Использовать формат времени Windows|Use the Windows time format
+Источники загрузок|Download sources
+Каталог Technic в браузере|Technic catalog in your browser
+Компактная панорама|Compact panorama
+Компоненты|Components
+Короткие анимации окон и разделов|Animate windows and pages
+Лимит памяти для игры будет применяться после подключения запуска Minecraft.|The memory limit will apply when Minecraft launch is enabled.
+Максимальная память, МиБ|Maximum memory, MiB
+МиБ|MiB
+Миры профиля|Profile worlds
+Название проекта|Project name
+Название сервера|Server name
+Найденные сборки|Modpack results
+Настроить Iris|Set up Iris
+Настройки будут использоваться после подключения загрузок.|These settings will apply when downloads are enabled.
+Новый локальный ник|New local username
+Новый ник: 3–16 латинских букв, цифр или знаков подчёркивания.|Use 3–16 Latin letters, digits, or underscores.
+Обновить сборку…|Update modpack…
+Обновление сборки · Lunokub|Modpack update · Lunokub
+Ожидаем файл…|Waiting for the file…
+Откроется официальный профиль Minecraft в браузере.|Opens the official Minecraft profile in your browser.
+Открывать журнал при сбое|Open the log when the game crashes
+Открыть в каталоге ↗|Open in catalog ↗
+Открыть журнал|Open log
+Открыть каталог Technic ↗|Open Technic catalog ↗
+Открыть мир|Open world
+Открыть папку Lunokub|Open Lunokub folder
+Падающая звезда на фоне лунной ночи|Shooting star on the Moonlit Night wallpaper
+Панорама выбранной сборки|Selected instance panorama
+Папка загрузок…|Downloads folder…
+Папка миров|Worlds folder
+Папка снимков|Screenshots folder
+Папка экземпляра FTB|FTB instance folder
+Перейти к скачиванию ↗|Go to download ↗
+Переключить|Switch
+Перетаскивай мышью или используй стрелки.|Drag with the mouse or use the arrow keys.
+Повернуть влево|Rotate left
+Повернуть вправо|Rotate right
+Подбирать и скачивать Java автоматически|Automatically select and download Java
+Поддерживаются архивы Modrinth .mrpack и CurseForge .zip.|Supports Modrinth .mrpack and CurseForge .zip archives.
+Подключение лаунчера|Launcher connection
+Подключиться|Connect
+Поиск версии загрузчика|Search loader versions
+Поиск по журналу|Search the log
+Поиск по файлам профиля|Search profile files
+Поиск сборок|Search modpacks
+Показывать журнал при сбое|Show the log when the game crashes
+Порт|Port
+Порт прокси|Proxy port
+После загрузки Lunokub сам найдёт и проверит файл и продолжит установку.|Lunokub will find and verify the download, then continue installing.
+После запуска|After launch
+Посмотреть со спины|View from behind
+Прогресс очереди сборок|Modpack queue progress
+Прогресс установки|Installation progress
+Прогресс установки файлов|File installation progress
+Режим прокси|Proxy mode
+Резервная копия ZIP|ZIP backup
+Свернуть лаунчер после запуска игры|Minimize the launcher after starting the game
+Свернуть Lunokub при запуске|Minimize Lunokub on launch
+Сервер метаданных|Metadata server
+Сервер ресурсов|Asset server
+Серверы профиля|Profile servers
+Скачайте файл через CurseForge|Download the file from CurseForge
+Скачайте файлы через CurseForge|Download the files from CurseForge
+Следить|Follow
+Смена пути не перемещает существующие файлы.|Changing this path leaves existing files in place.
+Сменить папку…|Change folder…
+Совместимые проекты|Compatible projects
+Сортировка сборок|Sort modpacks
+Спина|Back
+Текст журнала|Log text
+Тематика сборки|Modpack category
+Указать скачанный файл…|Select downloaded file…
+Указать файл…|Select file…
+Установка Java|Installing Java
+Файл журнала|Log file
+Файлы контента|Content files
+Файлы CurseForge · Lunokub|CurseForge files · Lunokub
+Фильтр версии Minecraft|Minecraft version filter
+Черта в поле означает, что используется общая настройка.|A dash means the global setting applies.
+Ширина окна|Window width
+Ширина окна игры|Game window width
+Ширина, пикс.|Width, px
+Эти параметры используются, если сборка наследует общие настройки.|These settings apply when the instance inherits the global settings.
+Java для сборки|Java for this instance
+Lunokub найдёт файлы в папке загрузок и проверит нужные версии.|Lunokub will find files in Downloads and verify the required versions.
+Lunokub сохранит резервную копию и добавит новую версию в библиотеку отдельной сборкой. Миры будут скопированы в неё.|Lunokub will make a backup and add the new version as a separate library instance with copies of your worlds.
+Лесная поляна|Forest Clearing|Claro del bosque|Clareira|Clairière|Waldlichtung|林间空地|森の広場|숲속 공터|Orman Açıklığı
+Янтарный закат|Amber Sunset|Atardecer ámbar|Pôr do sol âmbar|Coucher de soleil ambré|Bernsteinfarbener Sonnenuntergang|琥珀日落|琥珀色の夕焼け|호박빛 노을|Kehribar Gün Batımı
+Край|The End|El End|O End|L’End|Das Ende|末地|ジ・エンド|디 엔드|End
+Открепить сборку|Unpin instance
+Закрепить сборку|Pin instance
+Архив скачан|Archive downloaded
+Архив отсутствует|Archive missing
+Файлы сборки готовы|Instance files are ready
+Не установлено|Not installed|Sin instalar|Não instalado|Non installé|Nicht installiert|未安装|未インストール|설치 안 됨|Yüklü değil
+Установить из архива|Install from archive
+Папка архива|Archive folder
+Включить|Enable|Activar|Ativar|Activer|Aktivieren|启用|有効にする|켜기|Etkinleştir
+Отключить|Disable|Desactivar|Desativar|Désactiver|Deaktivieren|禁用|無効にする|끄기|Devre dışı bırak
+Повторить|Retry|Reintentar|Tentar novamente|Réessayer|Erneut versuchen|重试|再試行|다시 시도|Tekrar dene
+Продолжить установку|Resume installation
+Данные Lunokub|Lunokub data
+Экземпляры|Instances|Instancias|Instâncias|Instances|Instanzen|实例|インスタンス|인스턴스|Örnekler
+Общие моды|Shared mods
+Скины и плащи|Skins and capes
+Значки сборок|Instance icons
+Файлы выбранной сборки|Selected instance files
+Восстановить сборку из корзины|Restore instance from the Recycle Bin
+Очистить кэш метаданных|Clear metadata cache
+Сообщить об ошибке или предложить функцию|Report a bug or suggest a feature
+Просмотр журналов|View logs
+Новости Lunokub|Lunokub news
+Руководство Lunokub|Lunokub guide
+О Lunokub|About Lunokub
+Управление учётными записями…|Manage accounts…|Gestionar cuentas…|Gerenciar contas…|Gérer les comptes…|Konten verwalten…|管理账户…|アカウントを管理…|계정 관리…|Hesapları yönet…
+локальный|local|local|local|local|lokal|本地|ローカル|로컬|yerel
+Последний запуск|Last launch
+Сессия|Session
+В сборке|In this instance
+Общее время|Total play time
+Журнал|Log
+Настройки Java|Java settings
+Выбрать снимок|Select screenshot
+Локальные JAR-файлы. Моды загружаются в игре только с совместимым загрузчиком.|Local JAR files. Minecraft loads mods with a compatible mod loader.
+Доступные ZIP-ресурспаки можно выбрать в настройках самой игры.|Select available ZIP resource packs in Minecraft’s settings.
+Для работы шейдеров нужен совместимый мод в сборке.|Shaders require a compatible mod in this instance.
+Закройте игру перед изменением файлов.|Close the game before changing files.
+При открытии каталога Lunokub предложит совместимый загрузчик.|Opening the catalog will offer a compatible loader.
+Есть несохранённые изменения.|You have unsaved changes.
+Журналы появятся после запуска игры.|Logs will appear after you launch the game.
+Здесь появится предпросмотр снимка из игры.|This area will show a preview of your in-game screenshot.
+Установка завершена. Можно запускать Minecraft.|Installation complete. Minecraft is ready to play.
+Не удалось проверить обновления Lunokub.|Couldn’t check for Lunokub updates.
+Проверяем обновления Lunokub…|Checking for Lunokub updates…
+По каталогу|Catalog order|Orden del catálogo|Ordem do catálogo|Ordre du catalogue|Katalogreihenfolge|目录顺序|カタログ順|카탈로그 순서|Katalog sırası
+По релевантности|Relevance|Relevancia|Relevância|Pertinence|Relevanz|相关性|関連度|관련도|Alaka düzeyi
+По совпадению|Relevance|Relevancia|Relevância|Pertinence|Relevanz|相关性|関連度|관련도|Alaka düzeyi
+Обновлённые|Recently updated|Actualizados|Atualizados|Mises à jour récentes|Kürzlich aktualisiert|最近更新|更新順|최근 업데이트|Son güncellenenler
+Новые|Newest|Más recientes|Mais recentes|Nouveautés|Neueste|最新|新着順|최신순|En yeniler
+Импортировать|Import|Importar|Importar|Importer|Importieren|导入|インポート|가져오기|İçe aktar
+Скачать файлы сборки|Download modpack files|Descargar archivos del modpack|Baixar arquivos do modpack|Télécharger les fichiers du modpack|Modpack-Dateien herunterladen|下载整合包文件|MOD パックのファイルをダウンロード|모드팩 파일 다운로드|Mod paketi dosyalarını indir

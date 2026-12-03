@@ -136,7 +136,7 @@ public partial class ProfileEditorWindow : Window
             return;
         dirty = true;
         SaveButton.IsEnabled = true;
-        Feedback.Text = "Есть несохранённые изменения.";
+        Feedback.Text = LauncherLanguage.Text("Есть несохранённые изменения.");
         Feedback.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
     }
 
@@ -308,22 +308,22 @@ public partial class ProfileEditorWindow : Window
             .Where(item => item.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToArray();
         if (selectedPath is not null)
             ContentList.SelectedItem = ContentList.Items.OfType<ProfileFileEntry>().FirstOrDefault(item => item.Path == selectedPath);
-        ContentHint.Text = ContentKind switch
+        ContentHint.Text = LauncherLanguage.Text(ContentKind switch
         {
             ProfileFileKind.Mods => "Локальные JAR-файлы. Моды загружаются в игре только с совместимым загрузчиком.",
             ProfileFileKind.Resources => "Доступные ZIP-ресурспаки можно выбрать в настройках самой игры.",
             _ => "Для работы шейдеров нужен совместимый мод в сборке."
-        };
+        });
         if (!canModifyFiles)
-            ContentHint.Text += " Закройте игру перед изменением файлов.";
+            ContentHint.Text += " " + LauncherLanguage.Text("Закройте игру перед изменением файлов.");
         if (ContentKind == ProfileFileKind.Mods && profile.Loader == ModLoader.Vanilla)
-            ContentHint.Text = "При открытии каталога Lunokub предложит совместимый загрузчик.";
-        ModCatalogButton.Content = ContentKind switch
+            ContentHint.Text = LauncherLanguage.Text("При открытии каталога Lunokub предложит совместимый загрузчик.");
+        ModCatalogButton.Content = LauncherLanguage.Text(ContentKind switch
         {
             ProfileFileKind.Mods => "Скачать моды",
             ProfileFileKind.Resources => "Скачать ресурспаки",
             _ => "Скачать шейдеры"
-        };
+        });
         ModCatalogButton.IsEnabled = canModifyFiles && !importing;
         SetupIrisButton.Visibility = ContentKind == ProfileFileKind.Shaders && profile.Loader == ModLoader.Vanilla
             ? Visibility.Visible : Visibility.Collapsed;
@@ -416,7 +416,7 @@ public partial class ProfileEditorWindow : Window
             return;
         var item = ContentList.SelectedItem as ProfileFileEntry;
         ToggleFileButton.IsEnabled = item is not null && canModifyFiles && !importing;
-        ToggleFileButton.Content = item?.Disabled == true ? "Включить" : "Отключить";
+        ToggleFileButton.Content = LauncherLanguage.Text(item?.Disabled == true ? "Включить" : "Отключить");
     }
 
     private async void ImportFiles(object sender, RoutedEventArgs e)
@@ -561,13 +561,14 @@ public partial class ProfileEditorWindow : Window
         ShotList.ItemsSource = ReadList(ProfileFileKind.Screenshots);
         ShotList.SelectedIndex = ShotList.Items.Count == 0 ? -1 : 0;
         if (ShotList.Items.Count == 0)
-            ShotMessage.Text = "Здесь появится предпросмотр снимка из игры.";
+            ShotMessage.Text = LauncherLanguage.Text("Здесь появится предпросмотр снимка из игры.");
     }
 
     private void ShotSelected(object sender, SelectionChangedEventArgs e)
     {
         ShotPreview.Source = null;
-        ShotMessage.Text = ShotList.Items.Count == 0 ? "Здесь появится предпросмотр снимка из игры." : "Выберите снимок.";
+        ShotMessage.Text = LauncherLanguage.Text(ShotList.Items.Count == 0
+            ? "Здесь появится предпросмотр снимка из игры." : "Выберите снимок.");
         if (ShotList.SelectedItem is not ProfileFileEntry file)
             return;
         try
@@ -598,7 +599,7 @@ public partial class ProfileEditorWindow : Window
         LogPicker.SelectedItem = logs.FirstOrDefault(file => file.Path == current)
             ?? logs.FirstOrDefault(file => file.Name == "latest.log") ?? logs.FirstOrDefault();
         if (logs.Length == 0)
-            LogText.Text = "Журналы появятся после запуска игры.";
+            LogText.Text = LauncherLanguage.Text("Журналы появятся после запуска игры.");
     }
 
     private async void LogSelected(object sender, SelectionChangedEventArgs e) => await ReadSelectedLogAsync();

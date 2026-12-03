@@ -42,7 +42,10 @@ public partial class CreateProfileWindow : Window
     private readonly string? curseForgeKey = CatalogCredential.Read();
     private readonly Dictionary<PackProvider, CatalogOption[]> themesByProvider = [];
     private bool updatingPackFilters;
-    private sealed record SortOption(PackSort Sort, string Label);
+    private sealed record SortOption(PackSort Sort, string SourceLabel)
+    {
+        public string Label => LauncherLanguage.Text(SourceLabel);
+    }
     private CancellationTokenSource? activeQuery;
     private CancellationTokenSource? packListing;
     private readonly ObservableCollection<CatalogPack> packResults = [];
@@ -411,7 +414,7 @@ public partial class CreateProfileWindow : Window
         packResults.Clear();
         shownPackIds.Clear();
         PackReleases.ItemsSource = null;
-        PackTitle.Text = "Версия сборки";
+        PackTitle.Text = LauncherLanguage.Text("Версия сборки");
         PackDescription.Text = "";
         PackLink.Visibility = Visibility.Visible;
         PackStatus.Text = "Выберите сборку из списка.";
@@ -939,16 +942,16 @@ public partial class CreateProfileWindow : Window
     {
         if (CreateButton is null)
             return;
-        CreateButton.Content = source switch
+        CreateButton.Content = LauncherLanguage.Text(source switch
         {
             Source.Vanilla => "Добавить экземпляр",
             Source.Local => "Установить из архива",
             Source.FtbImport => "Импортировать",
             Source.Ftb or Source.FtbLegacy => "Скачать файлы сборки",
             _ => "Установить сборку"
-        };
+        });
         if (resumeCreation)
-            CreateButton.Content = "Продолжить установку";
+            CreateButton.Content = LauncherLanguage.Text("Продолжить установку");
         CreateButton.IsEnabled = creation is null && pendingPackFile is null && (source switch
         {
             Source.Vanilla => Versions.SelectedItem is MinecraftVersionEntry && LoaderPicker.SelectedItem is LoaderOption,
