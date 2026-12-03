@@ -142,9 +142,9 @@ public partial class LibraryView : UserControl
             ProfileCards.ItemsSource = view;
             ProfileCards.SelectedItem = selected;
             EmptyLibrary.Visibility = ordered.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-            EmptyLibraryText.Text = query.Length == 0
+            EmptyLibraryText.Text = LauncherLanguage.Text(query.Length == 0
                 ? "Добавьте версию Minecraft или сборку из каталога либо архива."
-                : "Сборки по этому запросу не найдены.";
+                : "Сборки по этому запросу не найдены.");
             if (reveal && selected is not null)
                 ProfileCards.ScrollIntoView(selected);
         }

@@ -836,11 +836,13 @@ public partial class MainWindow : Window
         seconds = Math.Max(0, seconds);
         return seconds switch
         {
-            >= 86400 => $"{seconds / 86400} д {seconds / 3600 % 24} ч {seconds / 60 % 60} мин",
-            >= 3600 => $"{seconds / 3600} ч {seconds / 60 % 60} мин",
-            >= 60 => $"{seconds / 60} мин {seconds % 60} с",
-            _ => $"{seconds} с"
+            >= 86400 => $"{Duration(seconds / 86400, "д")} {Duration(seconds / 3600 % 24, "ч")} {Duration(seconds / 60 % 60, "мин")}",
+            >= 3600 => $"{Duration(seconds / 3600, "ч")} {Duration(seconds / 60 % 60, "мин")}",
+            >= 60 => $"{Duration(seconds / 60, "мин")} {Duration(seconds % 60, "с")}",
+            _ => Duration(seconds, "с")
         };
+
+        static string Duration(long value, string unit) => $"{value} {LauncherLanguage.Text(unit)}";
     }
 
     private string LocalNickname => settings.DefaultPlayer ?? "Player";

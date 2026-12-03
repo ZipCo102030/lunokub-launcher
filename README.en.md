@@ -12,7 +12,7 @@
 
 Set up vanilla Minecraft, add a few mods, or try a full modpack from one library. Each instance has its own folder for worlds, mods, and settings.
 
-![The Lunokub library on first launch](docs/screenshots/library.png)
+![The Lunokub library on first launch](docs/screenshots/library-en.png)
 
 ## What’s available
 
@@ -24,7 +24,7 @@ Set up vanilla Minecraft, add a few mods, or try a full modpack from one library
 <details>
 <summary>Preview the appearance settings</summary>
 
-![Appearance settings in a fresh Lunokub installation](docs/screenshots/appearance.png)
+![Appearance settings in a fresh Lunokub installation](docs/screenshots/appearance-en.png)
 
 </details>
 
