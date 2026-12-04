@@ -164,7 +164,19 @@
 Влияет на время в новых записях журнала.|Applies to timestamps on new log entries.
 Восстановить копию…|Restore backup…
 Восстановить свёрнутый лаунчер после выхода из игры|Restore the minimized launcher when Minecraft closes
-Вход Microsoft из Lunokub пока недоступен. Для игры скин и доступные плащи можно менять в официальном профиле.|Microsoft sign-in is pending. You can change your in-game skin and available capes in your official profile.
+Внешность в игре|In-game appearance
+Играть без скина|Play without skin
+Подключить и играть|Enable and play
+Подключить|Enable
+Сначала установите версию Minecraft или сборку.|Install a Minecraft version or modpack first.
+Чтобы скин и плащ появились в «{0}», Lunokub подключит Fabric и CustomSkinLoader.|Lunokub will enable Fabric and CustomSkinLoader to show your skin and cape in “{0}”.
+Чтобы скин и плащ появились в «{0}», Lunokub проверит или подключит CustomSkinLoader.|Lunokub will check or enable CustomSkinLoader to show your skin and cape in “{0}”.
+Готовим скин и плащ для Minecraft…|Preparing your Minecraft skin and cape…
+Не удалось подключить внешность.|Couldn’t enable in-game appearance.
+Закройте Minecraft или дождитесь окончания установки, чтобы подключить внешность.|Close Minecraft or wait for the installation to finish before enabling in-game appearance.
+Внешность подключена. Скин и плащ применятся при следующем запуске.|In-game appearance enabled. Your skin and cape will apply on the next launch.
+Подключите CustomSkinLoader к нужной сборке. Он покажет сохранённые скин и плащ на этом компьютере.|Enable CustomSkinLoader in an instance to show your saved skin and cape on this computer.
+Подключить скин в игре…|Enable in-game skin…
 Выберите загрузчик модов|Select a mod loader
 Выберите карточку сборки.|Select an instance in the library.
 Выберите папку установленного экземпляра FTB App. Lunokub скопирует миры, моды и настройки игры.|Select an installed FTB App instance folder. Lunokub will copy your worlds, mods, and game settings.
@@ -304,6 +316,28 @@ Lunokub сохранит резервную копию и добавит нов�
 Новости Lunokub|Lunokub news
 Руководство Lunokub|Lunokub guide
 О Lunokub|About Lunokub
+Лаунчер Minecraft Java Edition.|A Minecraft Java Edition launcher.
+Добавьте экземпляр и выберите версию Minecraft, каталог сборок или файл для импорта.|Add an instance and choose a Minecraft version, a modpack catalog, or a file to import.
+Настройки экземпляра и его файлы доступны справа от библиотеки. В верхнем меню можно сменить ник для игры.|Instance settings and files are available to the right of the library. Use the top menu to change your player name.
+Журнал запуска находится в меню «Справка».|The launch log is available from the Help menu.
+Выпуск Lunokub|Lunokub release
+Открыть страницу выпуска|Open release page
+Переместить сборку в корзину?|Move instance to trash?
+«{0}» попадёт в корзину Lunokub вместе с мирами и файлами. Восстановить сборку можно через меню «Папки».|“{0}” will move to the Lunokub trash with its worlds and files. You can restore it from the Folders menu.
+В корзину|Move to trash
+Перемещаем сборку в корзину…|Moving instance to trash…
+Сборка в корзине Lunokub. Восстановить её можно через меню «Папки».|Instance moved to the Lunokub trash. You can restore it from the Folders menu.
+Проверяем корзину…|Checking the trash…
+Сборка восстановлена.|Instance restored.
+Продолжить запуск|Continue launching
+Очередь сборок|Modpack queue
+Убрать «{0}» из очереди?|Remove “{0}” from the queue?
+Убрать из очереди|Remove from queue
+Восстановить|Restore
+Несохранённые изменения|Unsaved changes
+Закрыть настройки без сохранения изменений?|Close settings without saving your changes?
+Есть несохранённые скины или плащи. Закрыть параметры без сохранения?|You have unsaved skins or capes. Close settings without saving?
+Закрыть без сохранения|Close without saving
 Управление учётными записями…|Manage accounts…|Gestionar cuentas…|Gerenciar contas…|Gérer les comptes…|Konten verwalten…|管理账户…|アカウントを管理…|계정 관리…|Hesapları yönet…
 локальный|local|local|local|local|lokal|本地|ローカル|로컬|yerel
 Последний запуск|Last launch

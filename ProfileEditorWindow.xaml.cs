@@ -733,8 +733,8 @@ public partial class ProfileEditorWindow : Window
             SetFeedback("Дождитесь завершения копирования файлов.", true);
             e.Cancel = true;
         }
-        else if (dirty && MessageBox.Show(this, "Закрыть настройки без сохранения изменений?", "Lunokub",
-                     MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+        else if (dirty && !LauncherDialog.Confirm(this, "Несохранённые изменения",
+                     "Закрыть настройки без сохранения изменений?", "Закрыть без сохранения"))
         {
             e.Cancel = true;
         }

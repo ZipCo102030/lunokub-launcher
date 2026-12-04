@@ -27,6 +27,7 @@ public partial class CharacterView : UserControl
     private Point? dragStart;
 
     internal bool HasUnsavedAppearance => drafts.Values.Any(draft => draft.Dirty);
+    internal Func<Window, (string Message, bool Success)?>? SetupAppearance { get; set; }
 
     public CharacterView()
     {
@@ -248,6 +249,12 @@ public partial class CharacterView : UserControl
         {
             SetFeedback("Не удалось сохранить внешний вид. Изменения остались в открытом окне.", false);
         }
+    }
+
+    private void ConnectAppearance(object sender, RoutedEventArgs e)
+    {
+        if (Window.GetWindow(this) is Window owner && SetupAppearance?.Invoke(owner) is { } result)
+            SetFeedback(LauncherLanguage.Text(result.Message), result.Success);
     }
 
     private void UpdatePreview()

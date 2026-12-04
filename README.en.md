@@ -21,6 +21,8 @@ Set up vanilla Minecraft, add a few mods, or try a full modpack from one library
 - **Download queue.** Pause an installation and resume it later. Verified files stay in the cache.
 - **Mod checks and updates.** Check an instance before launch, update recognized mods individually, and restore the previous file when needed.
 - **Change history and world backups.** Review mod changes after an update, back up individual worlds, and restore them as separate saves.
+- **Skins and capes.** Save a look for each local player name and enable it for an instance in **Settings → Accounts**. CustomSkinLoader displays the saved skin and cape on your client.
+- **Trash.** Removing an instance moves it to the Lunokub trash with its worlds and files. Restore the last removed instance from the **Folders** menu.
 - **Appearance.** Choose from six themes, set your own wallpaper, or enable the shooting star in the night theme.
 
 <details>

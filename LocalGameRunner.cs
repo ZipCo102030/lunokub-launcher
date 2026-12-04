@@ -22,7 +22,8 @@ internal sealed class LocalGameRunner(string cache)
     internal JavaProvisioner? RuntimeInstaller { get; init; }
 
     public async Task<LocalGame> StartAsync(GameProfile profile, string gameFolder, string nickname,
-        LauncherSettings settings, Action<string> onOutput, CancellationToken token, QuickPlayTarget? target = null)
+        LauncherSettings settings, Action<string> onOutput, CancellationToken token, QuickPlayTarget? target = null,
+        PlayerAppearance? appearance = null)
     {
         if ((!VanillaInstaller.Supports(profile) && !ModLoaderInstaller.Supports(profile)) || !LauncherSettings.IsPlayerName(nickname))
             throw new InvalidDataException("Для локального запуска нужен установленный профиль и допустимый ник.");
@@ -44,6 +45,8 @@ internal sealed class LocalGameRunner(string cache)
                 loaderLock = ModLoaderInstaller.LockFiles(cache, profile, installing: false);
                 selectedLoader = ModLoaderInstaller.FindInstallation(cache, profile)
                     ?? throw new InvalidDataException($"Установите {profile.Loader} для этого профиля.");
+                if (appearance is not null)
+                    InGameAppearance.Sync(gameFolder, nickname, appearance);
             }
             using var loaderMetadata = selectedLoader is null ? null : await ReadLoaderAsync(selectedLoader, version, token);
             JsonElement? loaderInfo = loaderMetadata?.RootElement;

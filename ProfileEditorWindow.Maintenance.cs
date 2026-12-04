@@ -66,8 +66,7 @@ public partial class ProfileEditorWindow
             string prompt = string.Format(LauncherLanguage.Text(
                 "{0} • {1} → {2} • {3} • Minecraft {4} / {5}. Текущая версия будет сохранена для отката."),
                 item.Name, update.Current, update.Version, update.Provider, profile.MinecraftVersion, profile.Loader);
-            if (MessageBox.Show(this, prompt, LauncherLanguage.Text("Обновить мод…"),
-                    MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+            if (!LauncherDialog.Confirm(this, "Обновить мод…", prompt, "Установить обновление"))
             {
                 SetFeedback("Операция отменена.", false);
                 return;
@@ -81,9 +80,7 @@ public partial class ProfileEditorWindow
     private async void RestoreMod(object sender, RoutedEventArgs e)
     {
         if (ContentList.SelectedItem is not ProfileFileEntry item || !canModifyFiles || importing ||
-            MessageBox.Show(this, LauncherLanguage.Text("Заменить текущий файл сохранённой версией мода?"),
-                LauncherLanguage.Text("Вернуть версию мода"), MessageBoxButton.YesNo, MessageBoxImage.Question,
-                MessageBoxResult.No) != MessageBoxResult.Yes)
+            !LauncherDialog.Confirm(this, "Вернуть версию мода", "Заменить текущий файл сохранённой версией мода?", "Восстановить"))
             return;
         await RunMaintenanceAsync("Восстанавливаем версию мода…", async () =>
         {

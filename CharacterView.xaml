@@ -134,8 +134,15 @@
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
-                        <TextBlock Text="{loc:Loc &quot;Вход Microsoft из Lunokub пока недоступен. Для игры скин и доступные плащи можно менять в официальном профиле.&quot;}"
-                                   Style="{StaticResource Hint}" Margin="2,2,0,0"/>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Loc &quot;Внешность в игре&quot;}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{loc:Loc &quot;Подключите CustomSkinLoader к нужной сборке. Он покажет сохранённые скин и плащ на этом компьютере.&quot;}"
+                                           Style="{StaticResource Hint}" Margin="0,5,0,8"/>
+                                <Button Content="{loc:Loc &quot;Подключить скин в игре…&quot;}" Style="{StaticResource Button}"
+                                        HorizontalAlignment="Left" Click="ConnectAppearance"/>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </Grid>
             </StackPanel>

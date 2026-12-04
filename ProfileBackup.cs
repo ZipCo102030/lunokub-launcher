@@ -125,11 +125,14 @@ internal static class ProfileBackup
     private static IEnumerable<(string Path, string Relative)> Entries(string source, bool includeProfile)
     {
         string runtime = Path.Combine("game", ".lunokub");
+        string appearance = Path.Combine("game", InGameAppearance.ModDirectory, InGameAppearance.TextureDirectory);
+        string gameAppearance = Path.Combine(InGameAppearance.ModDirectory, InGameAppearance.TextureDirectory);
         foreach (string path in Directory.EnumerateFiles(source, "*", SafeTree))
         {
             string relative = Path.GetRelativePath(source, path);
             string name = Path.GetFileName(path);
-            if (IsInside(runtime, relative) || name.Equals("session.lock", StringComparison.OrdinalIgnoreCase) ||
+            if (IsInside(runtime, relative) || IsInside(appearance, relative) || IsInside(gameAppearance, relative) ||
+                name.Equals("session.lock", StringComparison.OrdinalIgnoreCase) ||
                 relative.Equals(".profile.lock", StringComparison.OrdinalIgnoreCase) ||
                 (relative.StartsWith("profile.json.", StringComparison.OrdinalIgnoreCase) && name.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)) ||
                 (!includeProfile && relative.Equals("profile.json", StringComparison.OrdinalIgnoreCase)))

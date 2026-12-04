@@ -1,0 +1,25 @@
+<Window x:Class="Lunokub.LauncherDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Lunokub"
+        Title="Lunokub" Width="480" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource Background}"
+        Foreground="{DynamicResource Ink}">
+    <StackPanel Margin="20">
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}"
+                BorderThickness="1" CornerRadius="12" Padding="16">
+            <StackPanel>
+                <TextBlock x:Name="Heading" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <ScrollViewer Margin="0,9,0,0" MaxHeight="290" VerticalScrollBarVisibility="Auto">
+                    <TextBlock x:Name="Body" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="13"/>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+        <WrapPanel HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button x:Name="Cancel" Content="{loc:Loc &quot;Отмена&quot;}" Style="{StaticResource Button}"
+                    IsCancel="True" Margin="0,0,8,0"/>
+            <Button x:Name="Accept" Style="{StaticResource Button}" Click="ConfirmChoice"
+                    Background="{DynamicResource Mint}" Foreground="{DynamicResource DarkInk}"/>
+        </WrapPanel>
+    </StackPanel>
+</Window>

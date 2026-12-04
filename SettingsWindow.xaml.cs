@@ -7,11 +7,13 @@ namespace Lunokub;
 public partial class SettingsWindow : Window
 {
     internal SettingsWindow(LauncherSettings settings, string? warning, Action<LauncherSettings> saveSettings,
-        Action<string[], string?> savePlayers, CharacterStore store, Action<Window> openJournal, bool accounts)
+        Action<string[], string?> savePlayers, CharacterStore store, Action<Window> openJournal,
+        Func<Window, (string Message, bool Success)?> setupAppearance, bool accounts)
     {
         InitializeComponent();
         SettingsPage.Initialize(settings, warning, saveSettings, () => openJournal(this));
         SettingsPage.AccountEditor.Initialize(store, settings.LocalPlayers, settings.DefaultPlayer, savePlayers);
+        SettingsPage.AccountEditor.SetupAppearance = setupAppearance;
         if (accounts)
             SettingsPage.ShowAccounts();
     }
@@ -19,8 +21,8 @@ public partial class SettingsWindow : Window
     protected override void OnClosing(CancelEventArgs e)
     {
         if (SettingsPage.AccountEditor.HasUnsavedAppearance &&
-            MessageBox.Show(this, "Есть несохранённые скины или плащи. Закрыть параметры без сохранения?",
-                "Lunokub", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+            !LauncherDialog.Confirm(this, "Несохранённые изменения",
+                "Есть несохранённые скины или плащи. Закрыть параметры без сохранения?", "Закрыть без сохранения"))
             e.Cancel = true;
         base.OnClosing(e);
     }

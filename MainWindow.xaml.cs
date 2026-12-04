@@ -167,9 +167,8 @@ public partial class MainWindow : Window
         AddMenuAction(menu, "Discord", () => OpenCommunityLink("LUNOKUB_DISCORD", "Ссылка на Discord ещё не настроена."));
         AddMenuAction(menu, "Новости Lunokub", () => _ = ShowReleaseAsync(showNews: true));
         AddMenuAction(menu, "Руководство Lunokub", ShowGuide);
-        AddMenuAction(menu, "О Lunokub", () => MessageBox.Show(this,
-            $"Lunokub {LauncherRelease.Installed.ToString(3)}\nЛаунчер Minecraft Java Edition.",
-            "О Lunokub", MessageBoxButton.OK, MessageBoxImage.Information));
+        AddMenuAction(menu, "О Lunokub", () => LauncherDialog.Inform(this, "О Lunokub",
+            $"Lunokub {LauncherRelease.Installed.ToString(3)}\n{LauncherLanguage.Text("Лаунчер Minecraft Java Edition.")}"));
         menu.IsOpen = true;
     }
 
@@ -198,11 +197,10 @@ public partial class MainWindow : Window
         menu.Items.Add(item);
     }
 
-    private void ShowGuide() => MessageBox.Show(this,
-        "Добавьте экземпляр и выберите версию Minecraft, каталог сборок или файл для импорта.\n\n" +
-        "Настройки экземпляра и его файлы доступны справа от библиотеки. В верхнем меню можно сменить ник для игры.\n\n" +
-        "Журнал запуска находится в меню «Справка».",
-        "Руководство Lunokub", MessageBoxButton.OK, MessageBoxImage.Information);
+    private void ShowGuide() => LauncherDialog.Inform(this, "Руководство Lunokub", string.Join("\n\n",
+        LauncherLanguage.Text("Добавьте экземпляр и выберите версию Minecraft, каталог сборок или файл для импорта."),
+        LauncherLanguage.Text("Настройки экземпляра и его файлы доступны справа от библиотеки. В верхнем меню можно сменить ник для игры."),
+        LauncherLanguage.Text("Журнал запуска находится в меню «Справка».")));
 
     private void OpenReport()
     {
@@ -285,12 +283,11 @@ public partial class MainWindow : Window
                 message += "\n\n" + release.Notes[..Math.Min(1200, release.Notes.Length)];
             if (release.Page is Uri page)
             {
-                if (MessageBox.Show(this, message + "\n\nОткрыть страницу выпуска?", "Выпуск Lunokub",
-                        MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
+                if (LauncherDialog.Confirm(this, "Выпуск Lunokub", message, "Открыть страницу выпуска"))
                     OpenWebPage(page);
             }
             else
-                MessageBox.Show(this, message, "Выпуск Lunokub", MessageBoxButton.OK, MessageBoxImage.Information);
+                LauncherDialog.Inform(this, "Выпуск Lunokub", message);
             SetLaunchStatus(newer ? "Доступна новая версия Lunokub." : "Сведения о выпуске загружены.");
         }
         catch (OperationCanceledException) when (!IsVisible)
@@ -312,7 +309,7 @@ public partial class MainWindow : Window
     private void ShowSettings(bool accounts = false, bool java = false)
     {
         var dialog = new SettingsWindow(settings, settingsWarning, SaveSettings, SaveLocalPlayers,
-            new CharacterStore(Path.Combine(settingsStore.DataDirectory, "character")), ShowJournal, accounts)
+            new CharacterStore(Path.Combine(settingsStore.DataDirectory, "character")), ShowJournal, ShowAppearanceSetup, accounts)
         {
             Owner = this
         };
@@ -400,7 +397,8 @@ public partial class MainWindow : Window
         {
             LastProfileId = draft.RememberProfile && !rootChanged ? LibraryPage.SelectedProfile?.Id : null,
             LocalPlayers = settings.LocalPlayers,
-            DefaultPlayer = settings.DefaultPlayer
+            DefaultPlayer = settings.DefaultPlayer,
+            AppearanceOfferSeen = settings.AppearanceOfferSeen
         };
         settingsStore.Save(saved);
         settings = saved;
@@ -692,8 +690,9 @@ public partial class MainWindow : Window
 
     private async void DeleteProfile(GameProfile profile)
     {
-        if (IsBusy || MessageBox.Show(this, $"Переместить «{profile.Name}» вместе с мирами и файлами в корзину Lunokub?",
-                "Удаление сборки", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+        if (IsBusy || !LauncherDialog.Confirm(this, "Переместить сборку в корзину?",
+            string.Format(LauncherLanguage.Text("«{0}» попадёт в корзину Lunokub вместе с мирами и файлами. Восстановить сборку можно через меню «Папки»."), profile.Name),
+            "В корзину"))
             return;
 
         await RunProfileFileWork("Перемещаем сборку в корзину…", "Сборка в корзине Lunokub. Восстановить её можно через меню «Папки».",
@@ -945,6 +944,76 @@ public partial class MainWindow : Window
             await InstallProfileAsync(profile);
     }
 
+    private async Task<GameProfile> PrepareAppearanceAsync(GameProfile profile, CancellationToken token)
+    {
+        SetLaunchStatus("Готовим скин и плащ для Minecraft…");
+        var catalog = new GameCatalog(GameDownloads) { DownloadCache = library.DownloadCache };
+        string gameFolder = library.GameFolder(profile);
+        LauncherSettings launchSettings = profile.Overrides?.Apply(settings) ?? settings;
+        bool vanilla = profile.Loader == ModLoader.Vanilla;
+        var candidate = vanilla ? profile with { Loader = ModLoader.Fabric, LoaderVersion = null } : profile;
+        if (vanilla && !IsProfileInstalled(candidate))
+        {
+            var progress = new Progress<VanillaInstaller.ProgressUpdate>(update =>
+            {
+                if (!token.IsCancellationRequested && IsBusy)
+                    ShowProfileProgress(candidate, update);
+            });
+            await Task.Run(() => modLoaderInstaller.InstallAsync(candidate, launchSettings, progress, QueueGameLog, token), token);
+        }
+        await Task.Run(() => InGameAppearance.EnsureModAsync(candidate, gameFolder, catalog, token), token);
+        token.ThrowIfCancellationRequested();
+        if (!vanilla)
+            return profile;
+        var updated = library.Update(profile, current => current with { Loader = candidate.Loader, LoaderVersion = null });
+        LoadLibrary(LibraryPage.SelectedProfile?.Id ?? updated.Id);
+        return updated;
+    }
+
+    private (string Message, bool Success)? ShowAppearanceSetup(Window owner)
+    {
+        if (IsBusy)
+            return ("Закройте Minecraft или дождитесь окончания установки, чтобы подключить внешность.", false);
+        GameProfile[] available = profiles.Where(profile => profile.Pack is null && IsProfileInstalled(profile))
+            .OrderBy(profile => profile.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
+        var dialog = new AppearanceSetupWindow(available, LibraryPage.SelectedProfile, launching: false,
+            async (profile, token) =>
+            {
+                profileFileWork = true;
+                UpdateLaunchPanel();
+                try
+                {
+                    return await PrepareAppearanceAsync(profile, token);
+                }
+                finally
+                {
+                    profileFileWork = false;
+                    UpdateLaunchPanel();
+                }
+            }) { Owner = owner };
+        if (dialog.ShowDialog() != true)
+            return null;
+        RememberAppearanceOffer();
+        const string ready = "Внешность подключена. Скин и плащ применятся при следующем запуске.";
+        SetLaunchStatus(ready);
+        return (ready, true);
+    }
+
+    private void RememberAppearanceOffer()
+    {
+        if (settings.AppearanceOfferSeen)
+            return;
+        settings = settings with { AppearanceOfferSeen = true };
+        try
+        {
+            settingsStore.Save(settings);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            WriteJournal($"Не удалось сохранить выбор внешности. {error.Message}");
+        }
+    }
+
     private async Task LaunchLocalGameAsync(GameProfile profile, QuickPlayTarget? target = null)
     {
         using var request = new CancellationTokenSource();
@@ -965,13 +1034,44 @@ public partial class MainWindow : Window
         WindowState? stateBeforeGame = null;
         try
         {
+            PlayerAppearance appearance = new();
+            try
+            {
+                var store = new CharacterStore(Path.Combine(settingsStore.DataDirectory, "character"));
+                appearance = await Task.Run(() => store.Load(player), request.Token);
+                if (InGameAppearance.HasTextures(appearance))
+                {
+                    ProfileFileEntry? installed = profile.Loader == ModLoader.Vanilla ? null :
+                        await Task.Run(() => InGameAppearance.FindMod(profile, gameFolder, request.Token), request.Token);
+                    if (installed is null && !settings.AppearanceOfferSeen)
+                    {
+                        RememberAppearanceOffer();
+                        var setup = new AppearanceSetupWindow([profile], profile, launching: true,
+                            async (selected, token) =>
+                            {
+                                using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, request.Token);
+                                return await PrepareAppearanceAsync(selected, linked.Token);
+                            }) { Owner = this };
+                        if (setup.ShowDialog() == true && setup.ConnectedProfile is GameProfile updated)
+                            profile = updated;
+                        else
+                            appearance = new();
+                    }
+                    else if (installed is not { Disabled: false })
+                        appearance = new();
+                }
+            }
+            catch (Exception error) when (AppearanceSetupWindow.IsSetupError(error))
+            {
+                WriteJournal($"Не удалось применить внешность. {error.Message}");
+                appearance = new();
+            }
             SetLaunchStatus("Проверяем моды перед запуском…");
             string[] warnings = await Task.Run(() => ModInspection.CheckForLaunch(new ProfileFiles(gameFolder), profile, request.Token), request.Token);
             request.Token.ThrowIfCancellationRequested();
-            if (warnings.Length != 0 && MessageBox.Show(this,
-                    string.Join("\n", warnings.Take(8)) + (warnings.Length > 8 ? $"\n+{warnings.Length - 8}\n" : "") +
-                    $"\n\n{LauncherLanguage.Text("Продолжить запуск?")}", LauncherLanguage.Text("Проверка модов"),
-                    MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+            if (warnings.Length != 0 && !LauncherDialog.Confirm(this, "Проверка модов",
+                    string.Join("\n", warnings.Take(8)) + (warnings.Length > 8 ? $"\n+{warnings.Length - 8}" : ""),
+                    "Продолжить запуск"))
             {
                 failed = true;
                 diagnostic = new("Запуск остановлен после проверки модов.", LaunchRepair.Mods);
@@ -996,7 +1096,7 @@ public partial class MainWindow : Window
                     }
                     if (diagnostic is null && DescribeCrash(line) is LaunchDiagnosis explanation)
                         Interlocked.CompareExchange(ref diagnostic, explanation, null);
-                }, request.Token, target));
+                }, request.Token, target, appearance));
                 gameProcess = game.Process;
                 runningProfileId = profile.Id;
                 sessionClock = Stopwatch.StartNew();

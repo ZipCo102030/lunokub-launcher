@@ -29,6 +29,7 @@ internal sealed record LauncherSettings
     public int MaxMemoryMiB { get; init; } = 4096;
     public string[] LocalPlayers { get; init; } = [];
     public string? DefaultPlayer { get; init; }
+    public bool AppearanceOfferSeen { get; init; }
     public bool UseSystemFormats { get; init; }
     public string Language { get; init; } = "ru";
     public string MetadataUrl { get; init; } = "";

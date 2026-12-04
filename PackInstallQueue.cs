@@ -75,7 +75,7 @@ public partial class MainWindow
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             packQueue.Remove(job);
-            MessageBox.Show(this, "Не удалось сохранить очередь сборок.", "Lunokub");
+            LauncherDialog.Inform(this, "Очередь сборок", "Не удалось сохранить очередь сборок.");
             return;
         }
         RenderPackQueue();
@@ -97,7 +97,10 @@ public partial class MainWindow
     private void RemoveQueuedPack(object sender, RoutedEventArgs e)
     {
         if (activePackQueue is not null || packQueue.FirstOrDefault() is not PackInstallJob job ||
-            MessageBox.Show(this, $"Убрать «{job.Name}» из очереди?", "Очередь сборок", MessageBoxButton.YesNo) != MessageBoxResult.Yes)
+            !LauncherDialog.Confirm(this, "Очередь сборок",
+                string.Format(LauncherLanguage.Text("Убрать «{0}» из очереди?"), job.Name), "Убрать из очереди"))
+            return;
+        if (activePackQueue is not null || packQueue.FirstOrDefault()?.Id != job.Id)
             return;
         packQueue.RemoveAt(0);
         try { SavePackQueue(); packQueueMessage = null; }
