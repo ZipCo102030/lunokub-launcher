@@ -51,8 +51,10 @@ internal static class InGameAppearance
                 new ProfileFiles(gameFolder).Toggle(ProfileFileKind.Mods, existing);
             return;
         }
-        var downloads = await catalog.ResolveModsAsync(profile, ModrinthProject, token);
-        await new ProfileFiles(gameFolder).InstallModsAsync(catalog, downloads, token);
+        var files = new ProfileFiles(gameFolder);
+        var installed = InstalledMods.From(files, profile.Loader, includeEmbedded: true);
+        var downloads = await catalog.ResolveModsAsync(profile, ModrinthProject, token, installed);
+        await files.InstallModsAsync(catalog, downloads, token, installed, profile.Loader);
     }
 
     // Called with the game's profile lock held.

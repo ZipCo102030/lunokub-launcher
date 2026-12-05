@@ -392,9 +392,11 @@ public partial class ProfileEditorWindow : Window
                 const string iris = "YL57xq9U";
                 var versions = await catalog.ContentReleasesAsync(PackProvider.Modrinth, ProfileFileKind.Mods, candidate, iris, null, request.Token);
                 var release = versions.FirstOrDefault() ?? throw new InvalidDataException("Совместимая версия Iris не найдена.");
+                var installed = InstalledMods.From(files, candidate.Loader);
                 var dependencies = await catalog.ResolveContentAsync(PackProvider.Modrinth, ProfileFileKind.Mods, candidate,
-                    iris, release.Id, null, request.Token);
-                await files.InstallCatalogFilesAsync(ProfileFileKind.Mods, catalog, dependencies, null, request.Token);
+                    iris, release.Id, null, request.Token, installed);
+                await files.InstallCatalogFilesAsync(ProfileFileKind.Mods, catalog, dependencies, null, request.Token,
+                    installed, candidate.Loader);
             }
             profile = library.Update(profile, current => current with { Loader = selected, LoaderVersion = null });
             SavedProfile = profile;
@@ -425,13 +427,20 @@ public partial class ProfileEditorWindow : Window
         var item = ContentList.SelectedItem as ProfileFileEntry;
         ToggleFileButton.IsEnabled = item is not null && canModifyFiles && !importing;
         ToggleFileButton.Content = LauncherLanguage.Text(item?.Disabled == true ? "Включить" : "Отключить");
+        if (DeleteFileButton is not null)
+            DeleteFileButton.IsEnabled = item is not null && canModifyFiles && !importing;
+        if (TrashButton is not null)
+            TrashButton.IsEnabled = !importing;
         if (CheckModsButton is null)
             return;
         bool mods = ContentKind == ProfileFileKind.Mods;
         CheckModsButton.Visibility = UpdateModButton.Visibility = RestoreModButton.Visibility = mods ? Visibility.Visible : Visibility.Collapsed;
+        UpdateAllModsButton.Visibility = RemoveDuplicatesButton.Visibility = mods ? Visibility.Visible : Visibility.Collapsed;
         ModHistoryButton.Visibility = mods && profile.BackupOwnerId is not null ? Visibility.Visible : Visibility.Collapsed;
         CheckModsButton.IsEnabled = !importing;
         UpdateModButton.IsEnabled = item is not null && canModifyFiles && !importing && profile.Loader != ModLoader.Vanilla;
+        UpdateAllModsButton.IsEnabled = mods && canModifyFiles && !importing && profile.Loader != ModLoader.Vanilla;
+        RemoveDuplicatesButton.IsEnabled = mods && canModifyFiles && !importing;
         RestoreModButton.IsEnabled = mods && item is not null && canModifyFiles && !importing && files.HasModBackup(item);
         ShowSelectedMod(mods ? item : null);
     }
@@ -452,19 +461,25 @@ public partial class ProfileEditorWindow : Window
         AddFilesButton.IsEnabled = ToggleFileButton.IsEnabled = false;
         int added = 0;
         string? failure = null;
-        foreach (string path in picker.FileNames)
+        try
         {
-            try
+            foreach (string path in picker.FileNames)
             {
-                await files.ImportAsync(kind, path, CancellationToken.None);
-                added++;
-            }
-            catch (Exception error) when (IsFileError(error))
-            {
-                failure ??= error.Message;
+                try
+                {
+                    await files.ImportAsync(kind, path, CancellationToken.None);
+                    added++;
+                }
+                catch (Exception error) when (IsFileError(error))
+                {
+                    failure ??= error.Message;
+                }
             }
         }
-        importing = false;
+        finally
+        {
+            importing = false;
+        }
         ReloadContent();
         SetFeedback($"Добавлено файлов: {added}." + (failure is null ? "" : $" {failure}"), failure is not null);
     }
@@ -483,6 +498,21 @@ public partial class ProfileEditorWindow : Window
         {
             SetFeedback(error.Message, true);
         }
+    }
+
+    private async void DeleteFile(object sender, RoutedEventArgs e)
+    {
+        if (!canModifyFiles || importing || ContentList.SelectedItem is not ProfileFileEntry item)
+            return;
+        var kind = ContentKind;
+        string message = string.Format(LauncherLanguage.Text("Удалить «{0}» из сборки? Файл можно будет восстановить из корзины."), item.Name);
+        if (!LauncherDialog.Confirm(this, "Удалить файл", message, "Удалить"))
+            return;
+        await RunMaintenanceAsync("Удаляем файл…", async () =>
+        {
+            await files.DeleteAsync(kind, item, CancellationToken.None);
+            SetFeedback("Файл перемещён в корзину.", false);
+        });
     }
 
     private void RefreshWorlds()

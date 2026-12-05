@@ -123,7 +123,12 @@ internal static class JavaRuntime
             catch (OperationCanceledException)
             {
                 if (!java.HasExited)
-                    java.Kill();
+                {
+                    try { java.Kill(); }
+                    catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+                    try { await java.WaitForExitAsync(); }
+                    catch (InvalidOperationException) { }
+                }
                 cancellation.ThrowIfCancellationRequested();
                 return ("Java не ответила за 6 секунд.", false, null, false);
             }

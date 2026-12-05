@@ -14,6 +14,7 @@ namespace Lunokub;
 
 internal sealed record ModOrigin(bool Local, int CurseProject, string? Release);
 internal sealed record ModUpdate(string Provider, string Current, string Version, string OriginalHash, CatalogModFile File);
+internal sealed record CatalogDependency(PackProvider Provider, string Project, string? Version);
 internal sealed record ModChange(string Kind, string? Before, string? After, bool UserAdded);
 
 internal static class ModInventory
@@ -44,6 +45,12 @@ internal static class ModInventory
             File.Move(temporary, path, overwrite: true);
         }
         finally { File.Delete(temporary); }
+    }
+
+    internal static void RemoveOrigin(string game, string hash)
+    {
+        try { File.Delete(OriginPath(game, hash)); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
     }
 
     internal static async Task<ModChange[]> CompareAsync(string previous, string current, CancellationToken token)
@@ -158,6 +165,126 @@ internal sealed partial class GameCatalog
             throw new InvalidOperationException("Источник этого JAR не определён. Установите нужную версию через каталог.", error);
         }
     }
+
+    /// <summary>
+    /// Finds the catalog project that provides a mod id missing from a profile. The exact Modrinth
+    /// dependency metadata of the requesting jar is preferred; a search by id is used as a fallback.
+    /// </summary>
+    internal async Task<CatalogDependency?> FindMissingDependencyAsync(GameProfile profile, string path, string game,
+        string modId, string? key, CancellationToken token)
+    {
+        string wanted = CompactKey(modId);
+        if (wanted.Length == 0 || profile.Loader == ModLoader.Vanilla)
+            return null;
+        string original = await ModInventory.HashAsync(path, token);
+        if (ModInventory.ReadOrigin(game, original) is { CurseProject: > 0, Release: string release } origin && key is not null)
+        {
+            var curse = await FindCurseDependencyAsync(origin.CurseProject, release, wanted, key, token);
+            if (curse is not null)
+                return curse;
+        }
+
+        string hash = await ModInventory.HashAsync(path, token, sha1: true);
+        try
+        {
+            using var old = await GetJsonAsync($"{Modrinth}/version_file/{hash}?algorithm=sha1", null, token);
+            foreach (var dependency in Children(old.RootElement, "dependencies")
+                         .Where(item => Text(item, "dependency_type") == "required"))
+            {
+                string project = OptionalText(dependency, "project_id") ?? "";
+                if (!ValidModId(project))
+                    continue;
+                using var info = await GetJsonAsync($"{Modrinth}/project/{project}", null, token);
+                if (CompactKey(Text(info.RootElement, "slug")) != wanted &&
+                    CompactKey(Text(info.RootElement, "title")) != wanted)
+                    continue;
+                string version = OptionalText(dependency, "version_id") ?? "";
+                return new CatalogDependency(PackProvider.Modrinth, project, ValidModId(version) ? version : null);
+            }
+        }
+        catch (HttpRequestException error) when (error.StatusCode == HttpStatusCode.NotFound) { }
+
+        if (await LookupDependencyProjectAsync(modId, wanted, token) is { } lookup)
+            return lookup;
+        // Fabric API modules such as fabric-api-base are shipped inside the fabric-api project.
+        if (modId.StartsWith("fabric-", StringComparison.OrdinalIgnoreCase) &&
+            await LookupDependencyProjectAsync("fabric-api", CompactKey("fabric-api"), token) is { } fabric)
+            return fabric;
+        return await SearchDependencyAsync(profile, modId, wanted, key, token);
+    }
+
+    private async Task<CatalogDependency?> LookupDependencyProjectAsync(string modId, string wanted, CancellationToken token)
+    {
+        try
+        {
+            using var info = await GetJsonAsync($"{Modrinth}/project/{Uri.EscapeDataString(modId)}", null, token);
+            if (CompactKey(Text(info.RootElement, "slug")) != wanted &&
+                CompactKey(Text(info.RootElement, "title")) != wanted)
+                return null;
+            string project = Text(info.RootElement, "id");
+            return ValidModId(project) ? new CatalogDependency(PackProvider.Modrinth, project, null) : null;
+        }
+        catch (HttpRequestException error) when (error.StatusCode == HttpStatusCode.NotFound) { return null; }
+    }
+
+    private async Task<CatalogDependency?> FindCurseDependencyAsync(int project, string release, string wanted,
+        string key, CancellationToken token)
+    {
+        try
+        {
+            using var old = await ForProvider(PackProvider.CurseForge, $"{CurseForge}/mods/{project}/files/{release}", key, token);
+            var content = old.RootElement.GetProperty("data");
+            foreach (var required in Children(content, "dependencies").Where(item => Number(item, "relationType") == 3))
+            {
+                int id = checked((int)Number(required, "modId"));
+                if (id <= 0)
+                    continue;
+                using var info = await ForProvider(PackProvider.CurseForge, $"{CurseForge}/mods/{id}", key, token);
+                var data = info.RootElement.GetProperty("data");
+                if (CompactKey(Text(data, "slug")) == wanted || CompactKey(Text(data, "name")) == wanted)
+                    return new CatalogDependency(PackProvider.CurseForge, id.ToString(CultureInfo.InvariantCulture), null);
+            }
+        }
+        catch (Exception error) when (error is HttpRequestException or JsonException or KeyNotFoundException) { }
+        return null;
+    }
+
+    private async Task<CatalogDependency?> SearchDependencyAsync(GameProfile profile, string modId, string wanted,
+        string? key, CancellationToken token)
+    {
+        foreach (string query in new[] { modId, wanted }.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            try
+            {
+                var page = await SearchContentAsync(PackProvider.Modrinth, ProfileFileKind.Mods, profile, query, null, 0, token);
+                var match = FindDependencyMatch(page.Projects, wanted);
+                if (match is not null)
+                    return new CatalogDependency(PackProvider.Modrinth, match.Id, null);
+            }
+            catch (HttpRequestException) { }
+        }
+
+        if (key is null)
+            return null;
+        foreach (string query in new[] { modId, wanted }.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            try
+            {
+                var page = await SearchContentAsync(PackProvider.CurseForge, ProfileFileKind.Mods, profile, query, key, 0, token);
+                var match = FindDependencyMatch(page.Projects, wanted);
+                if (match is not null)
+                    return new CatalogDependency(PackProvider.CurseForge, match.Id, null);
+            }
+            catch (HttpRequestException) { }
+        }
+        return null;
+    }
+
+    private static CatalogMod? FindDependencyMatch(CatalogMod[] projects, string wanted) =>
+        projects.FirstOrDefault(item => CompactKey(item.Slug) == wanted || CompactKey(item.Title) == wanted);
+
+    private static string CompactKey(string value) =>
+        string.Concat(value.ToLowerInvariant().Where(char.IsAsciiLetterOrDigit));
 
     private async Task<ModUpdate?> FindCurseUpdateAsync(GameProfile profile, int owner, string release, string original, string key, CancellationToken token)
     {

@@ -28,7 +28,8 @@ public partial class ModCatalogWindow : Window
     private readonly string? curseKey = CatalogCredential.Read();
     private readonly ObservableCollection<CatalogMod> projects = [];
     private readonly HashSet<string> shownProjects = new(StringComparer.Ordinal);
-    private readonly HashSet<(PackProvider Provider, string Project, string Release)> installed = [];
+    private readonly HashSet<(PackProvider Provider, string Project, string Release)> applied = [];
+    private InstalledMods installedMods = InstalledMods.Empty;
     private CancellationTokenSource? active;
     private CancellationTokenSource? activeVersions;
     private bool installing;
@@ -63,6 +64,26 @@ public partial class ModCatalogWindow : Window
         SortPicker.SelectedIndex = 0;
         Results.ItemsSource = projects;
         Results.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(ResultsScrolled));
+        _ = ReloadInstalledAsync();
+    }
+
+    private async Task ReloadInstalledAsync()
+    {
+        if (kind != ProfileFileKind.Mods)
+        {
+            installedMods = InstalledMods.Empty;
+            return;
+        }
+        try
+        {
+            InstalledMods loaded = await Task.Run(() => InstalledMods.From(files, profile.Loader));
+            installedMods = loaded;
+            UpdateAction();
+        }
+        catch (Exception error) when (IsOperationError(error))
+        {
+            // The catalog stays usable with the previous snapshot.
+        }
     }
 
     private Task<bool> RequestManualFileAsync(CurseManualFileException file, string cache, CancellationToken token)
@@ -175,17 +196,26 @@ public partial class ModCatalogWindow : Window
         timer.Start();
         try
         {
-            int added = await Task.Run(async () =>
+            var install = await Task.Run(async () =>
             {
-                var required = await catalog.ResolveContentAsync(provider, kind, profile, mod.Id, release.Id, curseKey, request.Token);
-                return await files.InstallCatalogFilesAsync(kind, catalog, required, curseKey, request.Token);
+                InstalledMods? installed = kind == ProfileFileKind.Mods
+                    ? InstalledMods.From(files, profile.Loader, includeEmbedded: true) : null;
+                var required = await catalog.ResolveContentAsync(provider, kind, profile, mod.Id, release.Id, curseKey,
+                    request.Token, installed);
+                int count = await files.InstallCatalogFilesAsync(kind, catalog, required, curseKey, request.Token, installed,
+                    profile.Loader);
+                return (Count: count, Refreshed: kind == ProfileFileKind.Mods
+                    ? InstalledMods.From(files, profile.Loader) : InstalledMods.Empty);
             }, request.Token);
-            installed.Add((provider, mod.Id, release.Id));
+            int added = install.Count;
+            installedMods = install.Refreshed;
             TransferBar.IsIndeterminate = false;
             TransferBar.Value = 100;
             TransferDetail.Text = "";
             Feedback.Text = added == 0 ? LauncherLanguage.Text("Выбранные файлы уже установлены.")
                 : string.Format(LauncherLanguage.Text("Установлено · {0} · файлов добавлено: {1}"), mod.Title, added);
+            if (kind != ProfileFileKind.Mods)
+                applied.Add((provider, mod.Id, release.Id));
             FilesInstalled?.Invoke();
         }
         catch (OperationCanceledException)
@@ -276,9 +306,31 @@ public partial class ModCatalogWindow : Window
         var project = Results.SelectedItem as CatalogMod;
         var release = ReleasePicker.SelectedItem as ContentRelease;
         bool selected = project is not null && release is not null;
-        bool alreadyInstalled = project is not null && release is not null && installed.Contains((Provider, project.Id, release.Id));
-        InstallButton.Content = LauncherLanguage.Text(alreadyInstalled ? "Установлено" : "Установить");
-        InstallButton.IsEnabled = active is null && activeVersions is null && selected && !alreadyInstalled;
+        bool installedOnDisk = kind == ProfileFileKind.Mods && project is not null &&
+            installedMods.HasProject(project.Slug, project.Title);
+        string? installedVersion = installedOnDisk && project is not null
+            ? installedMods.ProjectVersion(project.Slug, project.Title) : null;
+        bool enabled = active is null && activeVersions is null && selected;
+        string label;
+        if (!selected || !installedOnDisk)
+            label = "Установить";
+        else if (installedVersion is { Length: > 0 } && ModInspection.CompareVersions(installedVersion, release!.Title) < 0)
+            label = "Обновить";
+        else if (installedVersion is { Length: > 0 } && ModInspection.CompareVersions(installedVersion, release!.Title) == 0)
+        {
+            label = "Установлен";
+            enabled = false;
+        }
+        else
+            label = "Переустановить";
+        if (!installedOnDisk && selected && kind != ProfileFileKind.Mods &&
+            applied.Contains((Provider, project!.Id, release!.Id)))
+        {
+            label = "Установлен";
+            enabled = false;
+        }
+        InstallButton.Content = LauncherLanguage.Text(label);
+        InstallButton.IsEnabled = enabled;
         MoreButton.IsEnabled = active is null && nextOffset is not null;
     }
 

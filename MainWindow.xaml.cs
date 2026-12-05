@@ -1392,7 +1392,8 @@ public partial class MainWindow : Window
         activeInstall?.Cancel();
         activeLaunch?.Cancel();
         windowLifetime.Cancel();
-        windowLifetime.Dispose();
+        // Not disposed: linked sources and downloads may still be unwinding,
+        // and disposing the parent token source under them throws ObjectDisposedException.
         base.OnClosed(e);
     }
 

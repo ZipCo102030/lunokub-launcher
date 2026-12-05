@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -51,8 +52,10 @@ internal sealed partial class GameCatalog
         using var response = await ForProvider(provider, url, key, token);
         var root = response.RootElement;
         var projects = provider == PackProvider.Modrinth
-            ? Children(root, "hits").Select(hit => new CatalogMod(Text(hit, "project_id"), Text(hit, "title"), Text(hit, "description"), OptionalText(hit, "icon_url")))
-            : Children(root, "data").Select(hit => new CatalogMod(NumberId(hit), Text(hit, "name"), Text(hit, "summary"), NestedText(hit, "logo", "thumbnailUrl")));
+            ? Children(root, "hits").Select(hit => new CatalogMod(Text(hit, "project_id"), Text(hit, "title"),
+                Text(hit, "description"), OptionalText(hit, "icon_url"), Text(hit, "slug")))
+            : Children(root, "data").Select(hit => new CatalogMod(NumberId(hit), Text(hit, "name"), Text(hit, "summary"),
+                NestedText(hit, "logo", "thumbnailUrl"), Text(hit, "slug")));
         int next = offset + limit;
         long total = provider == PackProvider.Modrinth ? Number(root, "total_hits") :
             root.TryGetProperty("pagination", out var pages) ? Number(pages, "totalCount") : 0;
@@ -83,10 +86,10 @@ internal sealed partial class GameCatalog
     }
 
     internal async Task<CatalogModFile[]> ResolveContentAsync(PackProvider provider, ProfileFileKind kind, GameProfile profile,
-        string project, string version, string? key, CancellationToken token)
+        string project, string version, string? key, CancellationToken token, InstalledMods? installed = null)
     {
         if (provider == PackProvider.Modrinth)
-            return await ResolveModrinthAsync(profile, project, version, kind, token);
+            return await ResolveModrinthAsync(profile, project, version, kind, token, installed);
         if (!ValidId(project) || !ValidId(version))
             throw new InvalidDataException("Некорректный идентификатор файла CurseForge.");
 
@@ -95,15 +98,23 @@ internal sealed partial class GameCatalog
         await Visit(project, version);
         return files.ToArray();
 
-        async Task Visit(string mod, string? id)
+        async Task Visit(string mod, string? id, bool dependency = false)
         {
             if (selected.ContainsKey(mod))
                 return;
             if (selected.Count >= 48 || !ValidId(mod))
                 throw new InvalidDataException("Некорректные зависимости CurseForge.");
             if (id is null)
-                id = (await ContentReleasesAsync(provider, kind, profile, mod, key, token)).FirstOrDefault()?.Id
-                    ?? throw new InvalidDataException($"Для зависимости CurseForge {mod} нет совместимой версии.");
+            {
+                string? release = (await ContentReleasesAsync(provider, kind, profile, mod, key, token)).FirstOrDefault()?.Id;
+                if (release is null)
+                {
+                    if (dependency && installed is not null && await InstalledProjectAsync(mod))
+                        return;
+                    throw new InvalidDataException($"Для зависимости CurseForge {mod} нет совместимой версии.");
+                }
+                id = release;
+            }
             selected.Add(mod, id);
             var location = new PackDependency(null, null, int.Parse(mod, CultureInfo.InvariantCulture), int.Parse(id, CultureInfo.InvariantCulture));
             using var metadata = await ForProvider(provider, $"{CurseForge}/mods/{mod}/files/{id}", key, token);
@@ -111,10 +122,30 @@ internal sealed partial class GameCatalog
             if (!Children(content, "gameVersions").Any(item => item.GetString() == profile.MinecraftVersion))
                 throw new InvalidDataException("Этот файл не поддерживает выбранную версию Minecraft.");
             var (_, file) = await ResolveCurseDependencyAsync(location, key, token, content);
-            files.Add(new CatalogModFile(file.Title, file) { Provider = provider });
+            if (dependency && installed is not null &&
+                (installed.Contains(ModInspection.NormalizeModKey(file.Title)) || await InstalledProjectAsync(mod)))
+                return;
+            files.Add(new CatalogModFile(file.Title, file) { Provider = provider, Dependency = dependency });
             if (kind == ProfileFileKind.Mods)
-                foreach (var dependency in Children(content, "dependencies").Where(item => Number(item, "relationType") == 3))
-                    await Visit(Number(dependency, "modId").ToString(CultureInfo.InvariantCulture), null);
+                foreach (var required in Children(content, "dependencies").Where(item => Number(item, "relationType") == 3))
+                    await Visit(Number(required, "modId").ToString(CultureInfo.InvariantCulture), null, dependency: true);
+        }
+
+        async Task<bool> InstalledProjectAsync(string mod)
+        {
+            if (installed is null || installed.IsEmpty)
+                return false;
+            try
+            {
+                using var info = await ForProvider(provider, $"{CurseForge}/mods/{mod}", key, token);
+                var data = info.RootElement.GetProperty("data");
+                return installed.Contains(ModInspection.NormalizeModKey(Text(data, "slug"))) ||
+                    installed.Contains(ModInspection.NormalizeModKey(Text(data, "name")));
+            }
+            catch (Exception error) when (error is HttpRequestException or JsonException or KeyNotFoundException)
+            {
+                return false;
+            }
         }
     }
 

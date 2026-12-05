@@ -514,6 +514,7 @@ Windows не смогла запустить Java. Проверьте путь �
 Восстановить мир|Restore world
 Копии миров|World backups
 Не удалось прочитать мод {0}.|Couldn’t read mod {0}.
+Не удалось прочитать метаданные мода {0}.|Couldn’t read the metadata for mod {0}.
 В профиле есть моды, но загрузчик модов не выбран.|This instance has mods but no mod loader selected.
 {0}: требуется {1}, выбран {2}.|{0}: requires {1}; the instance uses {2}.
 Повторяется ID {0}: {1}.|Duplicate mod ID {0}: {1}.
@@ -552,3 +553,50 @@ Windows не смогла запустить Java. Проверьте путь �
 Символические ссылки в папках миров не поддерживаются.|Symbolic links in world folders aren’t supported.
 Слишком большой манифест мода.|The mod manifest is too large.
 {0}: требуется Minecraft {1}, выбран {2}.|{0}: requires Minecraft {1}; the instance uses {2}.
+Удалить|Delete|Eliminar|Excluir|Supprimer|Löschen|删除|削除|삭제|Sil
+Удалить файл|Delete file|Eliminar archivo|Excluir arquivo|Supprimer le fichier|Datei löschen|删除文件|ファイルを削除|파일 삭제|Dosyayı sil
+Удалить «{0}» из сборки? Вернуть файл будет нельзя.|Remove “{0}” from the instance? This can’t be undone.
+Удаляем файл…|Deleting the file…
+Файл удалён из сборки.|The file was removed from the instance.
+Удалить «{0}» из сборки? Файл можно будет восстановить из корзины.|Remove "{0}" from the instance? You can restore it from the trash later.
+Файл перемещён в корзину.|The file was moved to the trash.
+Установлен|Installed
+Переустановить|Reinstall
+Корзина|Trash
+Корзина пуста.|The trash is empty.
+Удалить навсегда|Delete permanently
+Очистить корзину|Empty the trash
+Файл «{0}» восстановлен.|{0} was restored from the trash.
+Обновить всё|Update all
+Обновить все моды|Update all mods
+Обновление модов|Mod updates
+Проверяем обновления · {0} из {1}|Checking for updates · {0} of {1}
+Обновляем · {0} из {1}|Updating · {0} of {1}
+Будет обновлено модов: {0}. Текущие версии сохранятся для отката.|{0} mods will be updated. Current versions are kept for rollback.
+{0}: {1} → {2}|{0}: {1} → {2}
+Обновлено модов: {0}.|Mods updated: {0}.
+Обновлений нет. Не удалось проверить файлов: {0}.|No updates found. Files that couldn't be checked: {0}.
+Убрать дубли|Remove duplicates
+Дубли модов|Duplicate mods
+Найдено дублей: {0}. Старые копии будут перемещены в корзину.|Duplicates found: {0}. Older copies will be moved to the trash.
+{0}: оставить {1}, убрать {2}|{0}: keep {1}, remove {2}
+Убрано дублей: {0}.|Duplicates removed: {0}.
+Удалить «{0}» без возможности восстановления?|Delete "{0}" permanently?
+Удалить все файлы из корзины без возможности восстановления?|Delete every file in the trash permanently?
+Очистить|Clear|Borrar|Limpar|Vider|Leeren|清空|空にする|비우기|Temizle
+Скачать зависимости|Download dependencies
+Не хватает зависимостей: {0}. Скачать их автоматически?|Missing dependencies: {0}. Download them automatically?
+Не хватает зависимостей: {0}. Установите их через каталог.|Missing dependencies: {0}. Install them from the catalog.
+Ищем зависимость {0}…|Looking for dependency {0}…
+{0}: не найдено в каталоге.|{0}: not found in the catalog.
+{0}: нет совместимой версии.|{0}: no compatible version.
+Установлено файлов зависимостей: {0}.|Dependency files installed: {0}.
+Установлено файлов зависимостей: {0}. Не хватает: {1}.|Dependency files installed: {0}. Still missing: {1}.
+Не удалось скачать зависимости.|Couldn't download the dependencies.
+Все зависимости установлены, проблем не осталось.|All dependencies are installed; no problems remain.
+Найдено предупреждений: {0}.|Warnings found: {0}.
+Зависимости уже установлены.|The dependencies are already installed.
+{0}: файл скачан, но мод не обнаружен.|{0}: the file was downloaded, but the mod wasn't detected.
+Зависимости|Dependencies
+Ошибка Lunokub|Lunokub error
+Произошла непредвиденная ошибка. Приложение продолжит работу, подробности сохранены в журнале.|An unexpected error occurred. The app will keep running; details were saved to the log.

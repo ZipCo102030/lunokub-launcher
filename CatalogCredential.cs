@@ -24,10 +24,16 @@ internal static class CatalogCredential
 
     public static string? Read()
     {
-        if (Environment.GetEnvironmentVariable("LUNOKUB_CURSEFORGE_API_KEY") is { Length: > 0 } key)
-            return key.Trim();
+        if (Environment.GetEnvironmentVariable("LUNOKUB_CURSEFORGE_API_KEY")?.Trim() is { Length: > 0 } key)
+            return key;
 
-        string path = Path.Combine(AppContext.BaseDirectory, "curseforge.dpapi");
+        const string fileName = "curseforge.dpapi";
+        return ReadProtected(Path.Combine(new SettingsStore().DataDirectory, fileName))
+            ?? ReadProtected(Path.Combine(AppContext.BaseDirectory, fileName));
+    }
+
+    private static string? ReadProtected(string path)
+    {
         try
         {
             if (!File.Exists(path) || new FileInfo(path).Length > 4096)
@@ -48,7 +54,8 @@ internal static class CatalogCredential
                     try
                     {
                         Marshal.Copy(output.Data, clear, 0, clear.Length);
-                        return Encoding.Unicode.GetString(clear).TrimEnd('\0');
+                        string key = Encoding.Unicode.GetString(clear).TrimEnd('\0').Trim();
+                        return key.Length > 0 ? key : null;
                     }
                     finally
                     {
