@@ -58,7 +58,7 @@
                 <Grid Width="250" Height="250">
                     <Ellipse x:Name="Glow" Width="315" Height="290" HorizontalAlignment="Center" VerticalAlignment="Center"
                              Margin="-14,-18,-50,-12" Opacity="0"/>
-                    <Image x:Name="Ground" Source="Assets/moon-island.png" Opacity="0" Panel.ZIndex="1">
+                    <Image x:Name="Ground" Source="/Assets/moon-island.png" Opacity="0" Panel.ZIndex="1">
                         <Image.Clip>
                             <CombinedGeometry GeometryCombineMode="Exclude" Geometry2="{StaticResource MoonShape}">
                                 <CombinedGeometry.Geometry1><RectangleGeometry Rect="0,0,250,250"/></CombinedGeometry.Geometry1>
@@ -66,10 +66,10 @@
                         </Image.Clip>
                         <Image.RenderTransform><TranslateTransform x:Name="GroundOffset" Y="8"/></Image.RenderTransform>
                     </Image>
-                    <Image x:Name="Moon" Source="Assets/moon-island.png" Clip="{StaticResource MoonShape}" Opacity="0">
+                    <Image x:Name="Moon" Source="/Assets/moon-island.png" Clip="{StaticResource MoonShape}" Opacity="0">
                         <Image.RenderTransform><TranslateTransform x:Name="MoonOffset" Y="44"/></Image.RenderTransform>
                     </Image>
-                    <Image x:Name="Logo" Source="Assets/moon-island.png" Opacity="0" Panel.ZIndex="2"/>
+                    <Image x:Name="Logo" Source="/Assets/moon-island.png" Opacity="0" Panel.ZIndex="2"/>
                 </Grid>
                 <TextBlock x:Name="Wordmark" Text="Lunokub" HorizontalAlignment="Center" FontFamily="Segoe UI"
                            FontSize="43" FontWeight="Bold" Foreground="#E8F4EF" Opacity="0">

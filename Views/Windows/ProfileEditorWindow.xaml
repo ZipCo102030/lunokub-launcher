@@ -8,7 +8,7 @@
     <Window.Resources>
       <ResourceDictionary>
         <ResourceDictionary.MergedDictionaries>
-            <ResourceDictionary Source="CatalogListStyles.xaml"/>
+            <ResourceDictionary Source="/Resources/CatalogListStyles.xaml"/>
         </ResourceDictionary.MergedDictionaries>
         <Style x:Key="Hint" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource Muted}"/>

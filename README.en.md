@@ -46,6 +46,7 @@ Lunokub is in active development. Local profiles are available in the preview. M
 
 - [Report a bug or suggest a feature](https://github.com/ZipCo102030/lunokub-launcher/issues/new/choose).
 - [Help test Lunokub](CONTRIBUTING.md#help-test-lunokub).
+- [Project architecture](docs/ARCHITECTURE.md).
 - [Support development on DonationAlerts](https://www.donationalerts.com/r/zipco_1). Donations help test modpacks, fix bugs, and publish updates.
 
 ## Developer

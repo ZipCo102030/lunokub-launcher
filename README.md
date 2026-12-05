@@ -50,6 +50,7 @@ Lunokub в активной разработке. В тестовой верси
 
 - [Сообщить об ошибке или предложить функцию](https://github.com/ZipCo102030/lunokub-launcher/issues/new/choose).
 - [Как помочь с тестированием](CONTRIBUTING.md).
+- [Архитектура проекта](docs/ARCHITECTURE.md).
 - [Поддержать разработку через DonationAlerts](https://www.donationalerts.com/r/zipco_1). Донаты помогают тестировать сборки, исправлять ошибки и выпускать обновления.
 
 ## Разработчики

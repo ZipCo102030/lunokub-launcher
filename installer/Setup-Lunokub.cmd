@@ -2,6 +2,7 @@
 setlocal
 set "LUNOKUB_INSTALL_FOLDER=%LOCALAPPDATA%\Programs\Lunokub\Preview-%RANDOM%-%RANDOM%"
 set "LUNOKUB_APP_ARCHIVE=%~dp0Lunokub-App.zip"
+if not exist "%LUNOKUB_APP_ARCHIVE%" set "LUNOKUB_APP_ARCHIVE=%~dp0..\Lunokub-App.zip"
 if not exist "%LUNOKUB_APP_ARCHIVE%" (
     echo Extract both files from the Windows download before running Setup.
     exit /b 1

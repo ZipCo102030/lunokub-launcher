@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="clr-namespace:Lunokub"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         xmlns:local="clr-namespace:Lunokub"
-        Title="Lunokub" Icon="Assets/moon-island.png"
+        Title="Lunokub" Icon="/Assets/moon-island.png"
         Width="1040" Height="680" MinWidth="660" MinHeight="460"
         WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
         Background="{DynamicResource Background}" Foreground="{DynamicResource Ink}"
@@ -50,7 +50,7 @@
         <Border Grid.Row="0">
             <DockPanel Margin="20,0,7,0" LastChildFill="False">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Image Source="Assets/moon-island.png" Width="36" Height="36" Margin="0,0,10,0"
+                    <Image Source="/Assets/moon-island.png" Width="36" Height="36" Margin="0,0,10,0"
                            RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock Text="Lunokub" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 </StackPanel>
